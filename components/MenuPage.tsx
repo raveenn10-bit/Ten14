@@ -44,7 +44,7 @@ export default function MenuPage() {
     if (filtering) return;
     const mm = gsap.matchMedia(root);
     gsap.utils.toArray<HTMLElement>(".mc").forEach((el) =>
-      ScrollTrigger.create({ trigger: el, start: "top 45%", end: "bottom 45%", onToggle: (s) => s.isActive && setAt(el.id) }));
+      ScrollTrigger.create({ trigger: el, start: "top 45%", end: "bottom 45%", onToggle: (s) => s.isActive && setAt(el.id), onLeaveBack: () => el.id === chapters[0].slug && setAt(el.id) }));
     mm.add(MOTION, () => {
       gsap.utils.toArray<HTMLElement>(".mc").forEach((el) => {
         gsap.fromTo(el.querySelector(".mc-p"), { rotation: -80, yPercent: 6 }, { rotation: 24, yPercent: -10, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top -60%", scrub: 0.8 } });
