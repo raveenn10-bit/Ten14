@@ -11,6 +11,7 @@ import NavOverlay from "./NavOverlay";
 import CartDrawer from "./CartDrawer";
 import Footer from "./Footer";
 import TabBar from "./TabBar";
+import WhatsApp from "./WhatsApp";
 
 type Ctx = {
   go: (href: string) => void;
@@ -187,6 +188,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <TabBar path={path} count={count} openCart={() => { setNav(false); setCart(true); }} />
+      <WhatsApp />
       <NavOverlay open={nav} close={() => setNav(false)} path={path} />
       <CartDrawer open={cart} close={() => setCart(false)} />
       <main id="main" tabIndex={-1}>{children}</main>

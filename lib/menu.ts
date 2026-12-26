@@ -36,6 +36,8 @@ export const rs = (n: number) => "Rs " + n.toLocaleString("en-US");
 export const place = {
   phone: "+94 77 777 9118",
   tel: "tel:+94777779118",
+  // Digits only, with country code. Change this if the restaurant uses another number for WhatsApp.
+  whatsapp: "94777779118",
   address: "54A Yaddehimulla Road, Unawatuna, Galle 80600",
   lat: 6.0107333, lng: 80.2479135, placeId: "ChIJqXzr-Mtz4ToRdLulxHBieYA",
   tripadvisor: "https://www.tripadvisor.com/Restaurant_Review-g644047-d19859207-Reviews-Ten4Teen-Unawatuna_Galle_District_Southern_Province.html",

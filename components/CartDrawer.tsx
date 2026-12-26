@@ -65,7 +65,7 @@ export default function CartDrawer({ open, close }: { open: boolean; close: () =
             </ul>
             <div className="cart-f">
               <p className="sum"><span>Total</span><strong>{rs(total)}</strong></p>
-              <p className="fine">This list stays on your device and isn’t sent to the kitchen. Read it out over the phone, or place the order on Uber Eats. Prices are Uber Eats prices and may differ at the restaurant.</p>
+              <p className="fine">This list stays on your device until you send it. Read it out over the phone, or place the order on Uber Eats. Prices are Uber Eats prices and may differ at the restaurant.</p>
               <a className="btn" href={place.tel}>Call {place.phone}</a>
               <a className="btn line" href={place.uber} target="_blank" rel="noopener">Order on Uber Eats</a>
               <button className="txt" onClick={clearCart}>Clear the list</button>

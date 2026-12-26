@@ -51,7 +51,7 @@ export default function Turntable() {
       let tall = h * 0.47;
       if (small) {
         // Phones: the caption keeps its place; the plate, table and word stack upward from it.
-        const cap = el.querySelector<HTMLElement>(".tt-r")!.offsetTop, ph = Math.min(w * 0.58, h * (h < 720 ? 0.265 : 0.29)), mid = cap - 12 - ph / 2, word = mid - ph * 0.45;
+        const cap = el.querySelector<HTMLElement>(".tt-r")!.offsetTop, ph = Math.min(w * 0.58, h * (h < 620 ? 0.23 : h < 720 ? 0.25 : 0.29)), mid = cap - 12 - ph / 2, word = mid - ph * 0.45;
         el.style.setProperty("--ph", ph + "px");
         el.style.setProperty("--py", mid - h * 0.055 + "px");
         el.style.setProperty("--wb", h - word + "px");
@@ -148,7 +148,7 @@ export default function Turntable() {
       <div className="tt-l">
         <h1 className="tt-in">Local flavours,<br />global tastes</h1>
         <p className="tt-in tt-live">
-          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>{weather ? `. ${weather.temp}°C in Unawatuna` : ""}</> : <b>Open daily, 10 am to 10 pm</b>}</span>
+          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>{weather ? `. ${weather.temp}°C` : ""}</> : <b>Open daily, 10 am to 10 pm</b>}</span>
           <button onClick={() => setPick(!night)}>{night ? "See the bay by day" : "Turn on the lights"}</button>
         </p>
         <div className="tt-in tt-cta"><A href="/menu" className="btn">See the food menu</A><A href="/reserve" className="btn line">Reserve a table</A></div>
