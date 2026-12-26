@@ -1,0 +1,22 @@
+{
+  "name": "Ten4Teen Restaurant",
+  "tagline": "Local Flavours. Global Tastes.",
+  "address": "54A Yaddehimulla Road, Unawatuna, Galle 80600, Sri Lanka",
+  "phone": "+94 77 777 9118",
+  "uberEatsUrl": "https://www.ubereats.com/lk/store/ten4teen-restaurant-unawatuna/t-cGkVaRUbKMX1xfoB8Fpw/89f917af-84d0-46bb-a245-e7a6b5940562",
+  "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Ten4teen+Restaurant+Unawatuna",
+  "restaurantGuruUrl": "https://restaurantguru.com/Ten4teen-Unawatuna",
+  "openingHoursConflictNote": "Google/Restaurant Guru list 10:00 AM\u201310:00 PM daily; Uber Eats lists Breakfast 10:00\u201311:45 AM & Menu 9:55 AM\u201310:01 PM; HappyCow (Nov 2023) lists 8:00 AM\u201310:00 PM. Confirm with owner.",
+  "publicRatings": {
+    "google": {
+      "rating": 3.6,
+      "count": "~382\u2013393 reviews"
+    },
+    "uberEats": {
+      "rating": 3.5,
+      "count": "78 ratings"
+    }
+  },
+  "conceptCredit": "Website Concept by Harsh Apex Digital Solutions.",
+  "scope": "Frontend-only demonstration \u2014 no backend, database, API, or admin dashboard."
+}

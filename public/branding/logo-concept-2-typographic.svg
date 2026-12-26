@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80">
+  <rect x="0" y="0" width="320" height="80" fill="#142E25" rx="8"/>
+  <text x="160" y="48" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="38" font-weight="700" letter-spacing="0.06em" fill="#F7F0E3">Ten<tspan fill="#D5B478" font-style="italic">4</tspan>Teen</text>
+  <line x1="90" y1="60" x2="230" y2="60" stroke="#C85D35" stroke-width="1.2"/>
+</svg>

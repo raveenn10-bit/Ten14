@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220">
+  <circle cx="110" cy="110" r="102" fill="#F7F0E3" stroke="#142E25" stroke-width="3"/>
+  <circle cx="110" cy="110" r="92" fill="none" stroke="#D5B478" stroke-width="1.5"/>
+  <path d="M55 128 Q82 110 110 128 T165 128" fill="none" stroke="#142E25" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M68 142 Q90 128 110 142 T152 142" fill="none" stroke="#C85D35" stroke-width="2" stroke-linecap="round"/>
+  <text x="110" y="102" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="34" font-weight="700" fill="#142E25">Ten<tspan fill="#C85D35">4</tspan>Teen</text>
+  <text x="110" y="64" text-anchor="middle" font-family="'Manrope', sans-serif" font-size="9" font-weight="600" letter-spacing="0.28em" fill="#142E25">EST. UNAWATUNA</text>
+  <text x="110" y="168" text-anchor="middle" font-family="'Manrope', sans-serif" font-size="9" font-weight="600" letter-spacing="0.24em" fill="#142E25">54A YADDEHIMULLA RD</text>
+</svg>

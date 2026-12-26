@@ -1,0 +1,35 @@
+{
+  "updatedAt": "2026-12-26",
+  "sources": [
+    {
+      "name": "Uber Eats Sri Lanka Store",
+      "url": "https://www.ubereats.com/lk/store/ten4teen-restaurant-unawatuna/t-cGkVaRUbKMX1xfoB8Fpw/89f917af-84d0-46bb-a245-e7a6b5940562",
+      "status": "verified_public_extraction",
+      "notes": "Extracted 40 categories and 265 items with delivery-platform LKR prices."
+    },
+    {
+      "name": "Restaurant Guru",
+      "url": "https://restaurantguru.com/Ten4teen-Unawatuna",
+      "status": "verified_public",
+      "notes": "Confirmed address, phone, 3.6/5 Google rating snapshot, wheelchair access."
+    },
+    {
+      "name": "Google Maps",
+      "url": "https://www.google.com/maps/search/?api=1&query=Ten4teen+Restaurant+Unawatuna",
+      "status": "verified_public",
+      "notes": "Confirmed location along Yaddehimulla Road, Unawatuna."
+    },
+    {
+      "name": "HappyCow",
+      "url": "https://www.happycow.net/reviews/ten4teen-restaurant-unawatuna-278528",
+      "status": "conflict_noted",
+      "notes": "Lists 8:00 AM\u201310:00 PM and cash-only (last updated Nov 2023). Confirm with owner."
+    },
+    {
+      "name": "Official Social Profiles / TripAdvisor",
+      "url": null,
+      "status": "not_verified",
+      "notes": "No confirmed official links found in public snippets; pending owner input."
+    }
+  ]
+}
