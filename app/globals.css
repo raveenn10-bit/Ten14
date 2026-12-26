@@ -86,7 +86,7 @@ h3{font-family:var(--grande);font-weight:400;font-size:clamp(26px,2.3vw,36px);li
 /* Hero */
 .tt{position:relative;height:100svh;min-height:640px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;background:#8fc3d8}
 .tt:active{cursor:grabbing}
-.tt-views{position:absolute;inset:0 0 34%;z-index:0}
+.tt-views{position:absolute;inset:0 0 24%;z-index:0}
 .tt-view{position:absolute;inset:0;transition:opacity 1.4s}.tt-view::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,52,84,.42),rgba(6,52,84,.12) 70%,transparent)}
 .tt-view.day .photo img{object-position:50% 46%}.tt-view.dusk{opacity:0}.tt-view.dusk .photo img{object-position:60% 60%}
 .tt-view.dusk::after{background:linear-gradient(rgba(22,14,36,.78),rgba(74,26,30,.42) 65%,rgba(120,50,20,.25))}
