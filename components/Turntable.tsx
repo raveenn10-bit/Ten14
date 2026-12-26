@@ -48,11 +48,21 @@ export default function Turntable() {
       if (!live) return;
       const w = el.clientWidth, h = el.clientHeight, small = w < 900;
       size.current = { rx: small ? w * 0.6 : Math.min(w * 0.4, 780), ry: h, small };
-      el.querySelectorAll<HTMLElement>(".tt-w > span").forEach((s) => fitLine(s, w * (small ? 0.9 : 0.78), h * (small ? 0.27 : 0.47)));
+      let tall = h * 0.47;
+      if (small) {
+        // Phones: the caption keeps its place; the plate, table and word stack upward from it.
+        const cap = el.querySelector<HTMLElement>(".tt-r")!.offsetTop, ph = Math.min(w * 0.58, h * (h < 720 ? 0.265 : 0.29)), mid = cap - 12 - ph / 2, word = mid - ph * 0.45;
+        el.style.setProperty("--ph", ph + "px");
+        el.style.setProperty("--py", mid - h * 0.055 + "px");
+        el.style.setProperty("--wb", h - word + "px");
+        el.style.setProperty("--ty", word + ph * 0.06 + "px");
+        tall = Math.max(84, word - 78);
+      }
+      el.querySelectorAll<HTMLElement>(".tt-w > span").forEach((s) => fitLine(s, w * (small ? 0.9 : 0.78), tall));
       render();
     };
     fontsReady().then(() => { layout(); off = proximity(el, gsap.utils.toArray(el.querySelectorAll<HTMLElement>(".tt-w .c")), 380, 700, 300); });
-    const ro = new ResizeObserver(layout); ro.observe(el);
+    const ro = new ResizeObserver(layout); ro.observe(el); ro.observe(el.querySelector(".tt-r")!);
     return () => { live = false; off(); ro.disconnect(); };
   }, [render]);
 
@@ -138,7 +148,7 @@ export default function Turntable() {
       <div className="tt-l">
         <h1 className="tt-in">Local flavours,<br />global tastes</h1>
         <p className="tt-in tt-live">
-          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>. It’s {time.label} in Unawatuna{weather ? `, ${weather.temp}°C` : ""}.</> : <b>Open daily, 10 am to 10 pm</b>}</span>
+          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>{weather ? `. ${weather.temp}°C in Unawatuna` : ""}</> : <b>Open daily, 10 am to 10 pm</b>}</span>
           <button onClick={() => setPick(!night)}>{night ? "See the bay by day" : "Turn on the lights"}</button>
         </p>
         <div className="tt-in tt-cta"><A href="/menu" className="btn">See the food menu</A><A href="/reserve" className="btn line">Reserve a table</A></div>
