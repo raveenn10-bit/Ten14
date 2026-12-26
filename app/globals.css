@@ -330,3 +330,4 @@ h3{font-family:var(--grande);font-weight:400;font-size:clamp(26px,2.3vw,36px);li
   .rail{width:auto;overflow-x:auto}.card,.rail-h{flex:none}
 }
 @media (prefers-reduced-motion:reduce) and (max-width:899px){.hp-panw{left:50%;top:26%}}
+@media (max-height:760px) and (min-width:900px){.tt h1{font-size:27px;margin-bottom:12px}.tt-p{width:min(33vw,52vh)}.tt-p img{height:min(25vw,37vh)}.tt-plates{top:57%}.tt-cap strong{font-size:25px}.si{font-size:23px}}
