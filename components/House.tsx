@@ -57,7 +57,7 @@ export default function House() {
             <div className="gphotos">{g.photos.slice(0, 6).map((p) => <a key={p.src} href={p.url} target="_blank" rel="noopener"><img src={p.src} alt="Ten4teen, photographed by a guest" loading="lazy" /><span>{p.by}, Google Maps</span></a>)}</div>
           ) : (
             <div className="street">
-              {look ? <iframe title="Street View outside Ten4teen" src={`https://www.google.com/maps?q=&layer=c&cbll=${place.lat},${place.lng}&cbp=11,60,0,0,0&output=svembed`} loading="lazy" allowFullScreen />
+              {look ? <iframe title="Street View outside Ten4teen" src={`https://www.google.com/maps?q=&layer=c&cbll=${place.lat},${place.lng}&cbp=11,300,0,0,-6&output=svembed`} loading="lazy" allowFullScreen />
                 : <button onClick={() => setLook(true)}><span className="street-t">Stand on the street outside</span><span className="btn">Open Street View</span></button>}
             </div>
           )}

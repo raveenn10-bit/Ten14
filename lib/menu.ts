@@ -38,7 +38,7 @@ export const place = {
   tel: "tel:+94777779118",
   address: "54A Yaddehimulla Road, Unawatuna, Galle 80600",
   lat: 6.0107333, lng: 80.2479135, placeId: "ChIJqXzr-Mtz4ToRdLulxHBieYA",
-  tripadvisor: "https://www.tripadvisor.com/Restaurant_Review-g644047-d19859207-Reviews-Ten4teen-Unawatuna_Galle_District_Southern_Province.html",
+  tripadvisor: "https://www.tripadvisor.com/Restaurant_Review-g644047-d19859207-Reviews-Ten4Teen-Unawatuna_Galle_District_Southern_Province.html",
   maps: "https://www.google.com/maps/search/?api=1&query=Ten4teen+Restaurant+Unawatuna&query_place_id=ChIJqXzr-Mtz4ToRdLulxHBieYA",
   uber: "https://www.ubereats.com/lk/store/ten4teen-restaurant-unawatuna/t-cGkVaRUbKMX1xfoB8Fpw/89f917af-84d0-46bb-a245-e7a6b5940562",
   guru: "https://restaurantguru.com/Ten4teen-Unawatuna",
