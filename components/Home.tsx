@@ -1,39 +1,15 @@
 "use client";
-import { Fragment, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { A, useShell } from "./Shell";
 import Turntable from "./Turntable";
-import Stretch from "./Stretch";
-import { MOTION, ScrollTrigger, fitWidth, fontsReady, gsap, useGSAP } from "@/lib/motion";
-import { chapters, dishes, place, rs, starters } from "@/lib/menu";
-
-/* One sentence about the kitchen, with plates opening up between the words. */
-const sentence: (string | { plate: string })[] = [
-  "One kitchen on Yaddehimulla Road chops kottu,", { plate: "chicken-kottu" }, "folds tacos,", { plate: "mexican-tacos" },
-  "grills fish whole,", { plate: "grilled-full-fish" }, "tops pizza,", { plate: "pepperoni-pizza" }, "and fills roti with banana and chocolate.", { plate: "banana-chocolate-roti" },
-];
-function Sentence() {
-  const ref = useRef<HTMLElement>(null);
-  useGSAP(() => {
-    const mm = gsap.matchMedia(ref);
-    mm.add(MOTION, () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: ".say-t", start: "top 78%", end: "bottom 55%", scrub: 0.5 } });
-      gsap.utils.toArray<HTMLElement>(".say-t > *").forEach((el, i) => {
-        if (el.tagName === "I") tl.from(el, { width: 0, duration: 2.4, ease: "power2.out" }, i).from(el.firstElementChild, { rotation: -160, scale: 0.2, duration: 2.4, ease: "power2.out" }, i);
-        else tl.from(el, { opacity: 0.14, duration: 1.4, ease: "none" }, i);
-      });
-    });
-    return () => mm.revert();
-  }, { scope: ref });
-  return (
-    <section className="say" ref={ref}>
-      <p className="say-t">
-        {sentence.map((s, i) => typeof s === "string"
-          ? s.split(" ").map((w, j) => <Fragment key={i + "-" + j}><span>{w}</span>{" "}</Fragment>)
-          : <Fragment key={i}><i aria-hidden="true"><img src={`/plates/${s.plate}.webp`} alt="" loading="lazy" /></i>{" "}</Fragment>)}
-      </p>
-    </section>
-  );
-}
+import { Chars } from "./Stretch";
+import House from "./House";
+import Verbs from "./Verbs";
+import Reviews from "./Reviews";
+import Directions from "./Directions";
+import Photo from "./Photo";
+import { MOTION, ScrollTrigger, fitLine, fontsReady, gsap, reduced, useGSAP } from "@/lib/motion";
+import { chapters, dishes, rs, starters } from "@/lib/menu";
 
 /* Pinned: ingredients fall into the iron pan, then the five sizzlers are served. */
 function Hotplate() {
@@ -48,11 +24,11 @@ function Hotplate() {
       mm.add({ motion: MOTION, wide: "(min-width: 900px)" }, (ctx) => {
         const { motion, wide } = ctx.conditions as { motion: boolean; wide: boolean };
         const lines = gsap.utils.toArray<HTMLElement>(".hp-w > span");
-        const fits = lines.map((l) => fitWidth(l, l.parentElement!.clientWidth));
+        lines.forEach((l) => { gsap.set(l.querySelectorAll(".c"), { "--g": 700 }); fitLine(l, l.parentElement!.clientWidth * 0.98, window.innerHeight * 0.5); });
         if (!motion) return;
         const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ref.current, start: "top top", end: () => "+=" + window.innerHeight * 2.4, pin: ".hp-in", scrub: 0.7, anticipatePin: 1 } });
-        tl.fromTo(lines[0], { "--w": 50 }, { "--w": fits[0], duration: 3, ease: "power2.out" }, 0)
-          .fromTo(lines[1], { "--w": 50 }, { "--w": fits[1], duration: 3, ease: "power2.out" }, 0.4)
+        tl.fromTo(lines[0].querySelectorAll(".c"), { "--g": 100, yPercent: 40 }, { "--g": 700, yPercent: 0, duration: 2, stagger: 0.3, ease: "power2.out" }, 0)
+          .fromTo(lines[1].querySelectorAll(".c"), { "--g": 100, yPercent: 40 }, { "--g": 700, yPercent: 0, duration: 2, stagger: 0.2, ease: "power2.out" }, 0.4)
           .fromTo(".hp-pan", { scale: 0.55, rotation: -28 }, { scale: 1, rotation: 0, duration: 4, ease: "power1.out" }, 0);
         const from = [[-70, -40, -200], [75, -55, 160], [70, 60, -140], [-75, 45, 220], [10, -90, 300]];
         gsap.utils.toArray<HTMLElement>(".hp-i").forEach((el, i) => {
@@ -74,7 +50,7 @@ function Hotplate() {
   return (
     <section className="hp" ref={ref}>
       <div className="hp-in">
-        <div className="hp-words" aria-hidden="true"><div className="hp-w"><span>Hot</span></div><div className="hp-w"><span>sizzling</span></div></div>
+        <div className="hp-words" aria-hidden="true"><div className="hp-w"><span><Chars text="Hot" /></span></div><div className="hp-w"><span><Chars text="sizzling" /></span></div></div>
         <div className="hp-panw">
           <img className="hp-pan" src="/plates/sizzling-seafood.webp" alt="Prawns, calamari and fish on a hot iron pan" />
           <div className="hp-steam" aria-hidden="true"><i /><i /><i /></div>
@@ -96,57 +72,98 @@ function Hotplate() {
   );
 }
 
-/* The nine chapters. A pointer stretches a row; on touch, the row in the middle of the screen stretches. */
+/* The nine chapters. Desktop: a list with one photo frame that changes. Phone: cards that stack as you scroll. */
 function Chapters() {
   const ref = useRef<HTMLElement>(null);
-  useGSAP((_, contextSafe) => {
+  const [at, setAt] = useState(0);
+  useGSAP(() => {
     const mm = gsap.matchMedia(ref);
-    const rows = gsap.utils.toArray<HTMLElement>(".ch-r");
-    mm.add({ hover: "(hover: hover) and (min-width: 900px)", touch: "(hover: none), (max-width: 899px)", motion: MOTION }, (ctx) => {
-      const { hover, motion } = ctx.conditions as { hover: boolean; motion: boolean };
-      const on = (r: HTMLElement, yes: boolean) => {
-        const c = chapters[+r.dataset.i!], d = motion ? 0.6 : 0;
-        gsap.to(r.querySelector(".ch-f"), { scaleY: yes ? 1 : 0, duration: d * 0.8, ease: "settle", overwrite: true });
-        gsap.to(r, { color: yes ? c.fg : "#0b2b20", duration: d * 0.5, overwrite: "auto" });
-        gsap.to(r.querySelector(".ch-t"), { "--w": yes ? (hover ? 128 : 88) : hover ? 78 : 58, duration: d, ease: "settle", overwrite: true });
-        gsap.to(r.querySelector("img"), { scale: yes ? 1 : 0, rotation: yes ? 0 : -90, duration: d * 1.2, ease: "settle", overwrite: true });
-      };
-      rows.forEach((r) => gsap.set(r.querySelector("img"), { scale: 0, rotation: -90 }));
-      if (hover) {
-        const off: (() => void)[] = [];
-        rows.forEach((r) => {
-          const img = r.querySelector(".ch-p")!;
-          const x = gsap.quickTo(img, "x", { duration: 0.7, ease: "power3" });
-          const a = contextSafe!(() => on(r, true)), b = contextSafe!(() => on(r, false));
-          const m = (e: MouseEvent) => x((e.clientX - window.innerWidth * 0.62) * 0.22);
-          r.addEventListener("pointerenter", a); r.addEventListener("pointerleave", b); r.addEventListener("focus", a); r.addEventListener("blur", b);
-          if (motion) r.addEventListener("pointermove", m);
-          off.push(() => { r.removeEventListener("pointerenter", a); r.removeEventListener("pointerleave", b); r.removeEventListener("focus", a); r.removeEventListener("blur", b); r.removeEventListener("pointermove", m); });
-        });
-        return () => off.forEach((f) => f());
-      }
-      rows.forEach((r) => ScrollTrigger.create({ trigger: r, start: "top 52%", end: "bottom 52%", onToggle: (s) => on(r, s.isActive) }));
+    mm.add(`${MOTION} and (max-width: 899px)`, () => {
+      const cards = gsap.utils.toArray<HTMLElement>(".ch-c");
+      cards.forEach((c, i) => {
+        gsap.fromTo(c.querySelector(".photo"), { scale: 1.35 }, { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "top 90px", scrub: true } });
+        gsap.fromTo(c.querySelectorAll(".c"), { yPercent: 120, "--g": 100 }, { yPercent: 0, "--g": 460, duration: 0.9, stagger: 0.03, ease: "settle", scrollTrigger: { trigger: c, start: "top 62%", toggleActions: "play none none reverse" } });
+        if (cards[i + 1]) gsap.fromTo(c.firstElementChild, { scale: 1, filter: "brightness(1)" }, { scale: 0.92, filter: "brightness(.6)", ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 90px", scrub: true } });
+      });
+    });
+    mm.add(`${MOTION} and (min-width: 900px)`, () => {
+      gsap.from(".ch-l .m", { yPercent: 110, duration: 1, stagger: 0.06, ease: "settle", scrollTrigger: { trigger: ".ch-l", start: "top 78%", once: true } });
     });
     return () => mm.revert();
   }, { scope: ref });
+  useGSAP(() => {
+    const q = reduced();
+    gsap.utils.toArray<HTMLElement>(".ch-ph .photo").forEach((p, i) => {
+      if (i !== at) { gsap.set(p, { zIndex: +(p.style.zIndex || 0) > 1 ? 1 : 0 }); return; }
+      gsap.set(p, { zIndex: 2 });
+      gsap.fromTo(p, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: q ? 0 : 0.85, ease: "settle", overwrite: true });
+      gsap.fromTo(p.children, { scale: 1.3 }, { scale: 1, duration: q ? 0 : 1.3, ease: "settle" });
+    });
+    gsap.utils.toArray<HTMLElement>(".ch-l a").forEach((a, i) => gsap.to(a.querySelectorAll(".c"), { "--g": i === at ? 620 : 240, duration: q ? 0 : 0.55, stagger: 0.018, ease: "settle", overwrite: "auto" }));
+  }, { scope: ref, dependencies: [at] });
   return (
     <section className="ch" ref={ref}>
       <div className="wrap ch-h"><h2>What are you craving?</h2><p>265 dishes in nine chapters. Pick one and go straight to it.</p></div>
-      <div>
-        {chapters.map((c, i) => (
-          <A key={c.slug} href={`/menu#${c.slug}`} className="ch-r" data-i={i}>
-            <span className="ch-f" style={{ background: c.slug === "light" ? "#ffd98a" : c.bg }} />
-            <span className="ch-t">{c.title}</span>
-            <span className="ch-p"><img src={`/plates/${c.plate}.webp`} alt="" loading="lazy" /></span>
-            <span className="ch-n">{c.count} dishes</span>
-          </A>
+      <div className="wrap ch-d">
+        <ul className="ch-l">{chapters.map((c, i) => <li key={c.slug}><A href={`/menu#${c.slug}`} data-on={i === at || undefined} onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)}><span className="m" aria-label={c.title}><Chars text={c.title} /></span><em>{c.count}</em></A></li>)}</ul>
+        <div className="ch-ph" aria-hidden="true">{chapters.map((c) => <Photo key={c.slug} src={c.photo} sizes="45vw" />)}</div>
+      </div>
+      <div className="ch-m">
+        {chapters.map((c) => (
+          <A key={c.slug} href={`/menu#${c.slug}`} className="ch-c"><span className="ch-in"><Photo src={c.photo} sizes="100vw" /><span className="ch-tx"><span className="ch-t" aria-label={c.title}><Chars text={c.title} /></span><span>{c.count} dishes</span></span></span></A>
         ))}
       </div>
     </section>
   );
 }
 
-/* Photographs on a rail; scrolling down slides it sideways. */
+/* Phone: a stack of dishes to flick through. Right adds to the order, left moves on. */
+function Deck() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { add } = useShell();
+  const [top, setTop] = useState(0);
+  const g = useRef<{ x: number; y: number; dx: number; go: boolean } | null>(null);
+  const card = () => ref.current!.querySelector<HTMLElement>(`[data-k="0"]`)!;
+  const n = starters.length;
+  const toss = (dir: number) => {
+    const el = card(), s = starters[top % n];
+    if (dir > 0) add(s.id, s.plate, el.querySelector<HTMLElement>("h3"));
+    const next = () => setTop((t) => t + 1);
+    if (reduced()) return next();
+    gsap.to(el, { x: dir * window.innerWidth * 1.2, rotation: dir * 22, duration: 0.45, ease: "power2.in", onComplete: next });
+  };
+  useEffect(() => {
+    ref.current!.querySelectorAll<HTMLElement>(".dk").forEach((el) => {
+      const k = +el.dataset.k!, to = { x: 0, y: Math.min(k, 3) * -13, scale: 1 - Math.min(k, 3) * 0.055, rotation: k === 0 ? 0 : k % 2 ? 2.2 : -2.2, autoAlpha: k > 3 ? 0 : 1 };
+      if (k === n - 1) gsap.set(el, to); else gsap.to(el, { ...to, duration: reduced() ? 0 : 0.55, ease: "back.out(1.5)" });
+      el.querySelectorAll<HTMLElement>(".say-a,.say-b").forEach((x) => { x.style.opacity = "0"; });
+    });
+  }, [top, n]);
+  return (
+    <div className="deck">
+      <div className="dks" ref={ref}
+        onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("button")) g.current = { x: e.clientX, y: e.clientY, dx: 0, go: false }; }}
+        onPointerMove={(e) => {
+          const d = g.current; if (!d) return; d.dx = e.clientX - d.x;
+          if (!d.go) { if (Math.abs(d.dx) < 7) return; d.go = true; ref.current!.setPointerCapture(e.pointerId); }
+          const el = card(); gsap.set(el, { x: d.dx, rotation: d.dx * 0.06 });
+          el.querySelector<HTMLElement>(".say-a")!.style.opacity = String(Math.max(0, Math.min(1, d.dx / 90))); el.querySelector<HTMLElement>(".say-b")!.style.opacity = String(Math.max(0, Math.min(1, -d.dx / 90)));
+        }}
+        onPointerUp={() => { const d = g.current; g.current = null; if (!d?.go) return; if (Math.abs(d.dx) > 95) toss(Math.sign(d.dx)); else gsap.to(card(), { x: 0, rotation: 0, duration: 0.6, ease: "back.out(2)", onUpdate: () => {} }); }}
+        onPointerCancel={() => { if (g.current?.go) gsap.to(card(), { x: 0, rotation: 0, duration: 0.4 }); g.current = null; }}>
+        {starters.map((s, i) => { const k = (((i - top) % n) + n) % n, d = dishes[s.id]; return (
+          <article className="dk" key={s.id} data-k={k} style={{ zIndex: n - k }} aria-hidden={k !== 0}>
+            <Photo src={s.photo} sizes="90vw" /><b className="say-a">Add</b><b className="say-b">Next</b>
+            <div><h3>{d.name}</h3><p>{rs(d.price)}</p></div>
+          </article>); })}
+      </div>
+      <div className="dk-b"><button className="btn line" onClick={() => toss(-1)}>Next dish</button><button className="btn" onClick={() => toss(1)}>Add to order</button></div>
+      <A href="/menu" className="txt">See all 265 dishes</A>
+    </div>
+  );
+}
+
+/* Desktop: photographs on a rail; scrolling down slides it sideways. */
 function Starters() {
   const ref = useRef<HTMLElement>(null);
   const { add } = useShell();
@@ -157,49 +174,27 @@ function Starters() {
       const dist = () => rail.scrollWidth - window.innerWidth;
       const move = gsap.to(rail, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: ref.current, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });
       gsap.utils.toArray<HTMLElement>(".card").forEach((c) => {
-        gsap.fromTo(c.querySelector("img"), { xPercent: -9 }, { xPercent: 9, ease: "none", scrollTrigger: { trigger: c, containerAnimation: move, start: "left right", end: "right left", scrub: true } });
+        gsap.fromTo(c.querySelector(".photo"), { xPercent: -8 }, { xPercent: 8, ease: "none", scrollTrigger: { trigger: c, containerAnimation: move, start: "left right", end: "right left", scrub: true } });
       });
-    });
-    mm.add(`${MOTION} and (max-width: 899px)`, () => {
-      gsap.from(".card", { x: 120, duration: 1, stagger: 0.08, ease: "settle", scrollTrigger: { trigger: ".rail", start: "top 85%", once: true }, clearProps: "transform" });
     });
     return () => mm.revert();
   }, { scope: ref });
   return (
     <section className="sw" ref={ref}>
-      <div className="rail" data-lenis-prevent-touch>
-        <div className="rail-h"><h2>New here? Start with these.</h2><A href="/menu" className="btn">See all 265 dishes</A></div>
-        {starters.map((s, i) => {
-          const d = dishes[s.id];
-          return (
-            <article className={`card c${i % 3}`} key={s.id}>
-              <div className="card-i"><img src={`/photos/${s.photo}.webp`} alt="" loading="lazy" /></div>
-              <h3>{d.name}</h3>
-              {d.desc ? <p>{d.desc}</p> : null}
-              <div className="card-f"><b>{rs(d.price)}</b><button className="btn line" onClick={(e) => add(d.id, s.plate, e.currentTarget)}>Add to order</button></div>
-            </article>
-          );
-        })}
+      <div className="rail">
+        <div className="rail-h"><h2>New here? Start with these.</h2><p className="only-m">Swipe right to add a dish, left to see the next.</p><A href="/menu" className="btn only-d">See all 265 dishes</A></div>
+        {starters.map((s, i) => { const d = dishes[s.id]; return (
+          <article className={`card c${i % 3} only-d`} key={s.id}>
+            <div className="card-i"><Photo src={s.photo} sizes="42vw" /></div>
+            <h3>{d.name}</h3>{d.desc ? <p>{d.desc}</p> : null}
+            <div className="card-f"><b>{rs(d.price)}</b><button className="btn line" onClick={(e) => add(d.id, s.plate, e.currentTarget)}>Add to order</button></div>
+          </article>); })}
       </div>
-    </section>
-  );
-}
-
-function Visit() {
-  return (
-    <section className="vis">
-      <div className="wrap">
-        <Stretch lines={["54A Yaddehimulla", "Road, Unawatuna"]} mode="scrub" className="vis-t" />
-        <div className="vis-g">
-          <p>In Unawatuna, Galle. Google lists the kitchen as open daily, 10 am to 10 pm. Call ahead if you’re coming early or late.</p>
-          <div className="row"><A href="/reserve" className="btn">Reserve a table</A><a href={place.maps} className="btn line" target="_blank" rel="noopener">Get directions</a><a href={place.tel} className="btn line">Call {place.phone}</a></div>
-          <p className="fine">Been already? Read what guests say, or leave a review, on <a href={place.maps} target="_blank" rel="noopener">Google Maps</a> and <a href={place.guru} target="_blank" rel="noopener">Restaurant Guru</a>.</p>
-        </div>
-      </div>
+      <Deck />
     </section>
   );
 }
 
 export default function Home() {
-  return (<><Turntable /><Sentence /><Hotplate /><Chapters /><Starters /><Visit /></>);
+  return (<><Turntable /><Verbs /><House /><Hotplate /><Chapters /><Starters /><Reviews /><Directions /></>);
 }

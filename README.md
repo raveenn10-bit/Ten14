@@ -1,4 +1,4 @@
-# Ten4Teen Restaurant, Unawatuna
+# Ten4teen Restaurant, Unawatuna
 
 Marketing site with a browsable menu of 265 dishes, an order list, a booking slip, gallery and map.
 Next.js (App Router), TypeScript, GSAP (ScrollTrigger, SplitText, Flip, CustomEase) and Lenis. No backend, no environment variables needed.
@@ -13,13 +13,19 @@ npm run build
 
 | Path | What it holds |
 | --- | --- |
-| `components/Turntable.tsx` | Hero lazy Susan: drag, arrows, autoplay |
-| `components/Home.tsx` | The other home sections |
-| `components/Stretch.tsx` | Headlines that widen to fill their column (variable font width axis) |
-| `components/Shell.tsx` | Header, page transitions, smooth scroll, add-to-order animation |
-| `lib/menu.ts` | Chapters, colours, hero dishes, phone, address, links |
+| `components/Turntable.tsx`, `Festoon.tsx` | Hero: table facing the bay, day or night by Sri Lanka time, swinging lights |
+| `components/Verbs.tsx` | Chopped, Folded, Grilled, Topped, Filled |
+| `components/House.tsx`, `Reviews.tsx`, `Directions.tsx` | Services, public reviews, route from where the guest is |
+| `components/Home.tsx` | Hotplate, chapters, starters (rail on desktop, swipe deck on phones) |
+| `components/TabBar.tsx` | Phone navigation |
+| `lib/menu.ts` | Chapters, colours, ratings, phone, address, links |
+| `lib/live.ts`, `app/api/google` | Local clock, weather, and live Google reviews and photos when `GOOGLE_PLACES_API_KEY` is set |
 | `data/source/menu.json` | Original Uber Eats extraction. Edit this, then run `npm run menu` |
-| `public/plates` | Dish cut-outs made from the supplied photos |
+| `public/place` | Free-licence Unsplash photos of the area |
+
+## Fonts
+
+Kalnia, Viaoda Libre, Montserrat and Noto Serif Sinhala, all open licensed. They stand in for the commercial fonts Sugar and Grande. To switch to the originals, buy web licences, put the `.woff2` files in `app/fonts` and change the paths in `app/layout.tsx`.
 
 ## Before going live
 

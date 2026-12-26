@@ -3,12 +3,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent } from "react";
-import { ScrollTrigger, fitWidth, fontsReady, gsap, reduced } from "@/lib/motion";
+import { ScrollTrigger, fitLine, fontsReady, gsap, reduced } from "@/lib/motion";
 import { C } from "@/lib/menu";
 import { addOne, useStore } from "@/lib/store";
+import { useLocalTime } from "@/lib/live";
 import NavOverlay from "./NavOverlay";
 import CartDrawer from "./CartDrawer";
 import Footer from "./Footer";
+import TabBar from "./TabBar";
 
 type Ctx = {
   go: (href: string) => void;
@@ -21,12 +23,12 @@ const ShellCtx = createContext<Ctx>({ go: () => {}, add: () => {}, openCart: () 
 export const useShell = () => useContext(ShellCtx);
 
 const routes: Record<string, { label: string; bg: string; fg: string }> = {
-  "/": { label: "Ten4Teen", bg: C.ink, fg: C.turmeric },
-  "/menu": { label: "Menu", bg: C.turmeric, fg: C.ink },
-  "/reserve": { label: "Reserve", bg: C.prawn, fg: C.ink },
-  "/gallery": { label: "Gallery", bg: C.leaf, fg: C.coconut },
-  "/about": { label: "About", bg: C.lime, fg: C.ink },
-  "/find-us": { label: "Find us", bg: C.lagoon, fg: C.ink },
+  "/": { label: "Ten4teen", bg: C.red, fg: C.cream },
+  "/menu": { label: "Menu", bg: C.butter, fg: C.ink },
+  "/reserve": { label: "Reserve", bg: C.shell, fg: C.ink },
+  "/gallery": { label: "Gallery", bg: C.ink, fg: C.paper },
+  "/about": { label: "About", bg: C.leaf, fg: C.ink },
+  "/find-us": { label: "Find us", bg: C.leafy, fg: C.cream },
 };
 
 /** Sections land just under the sticky menu bar when there is one. */
@@ -58,6 +60,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const busy = useRef(true);
   const pending = useRef<string | null>(null);
   const { cart: lines } = useStore();
+  const time = useLocalTime();
   const count = Object.values(lines).reduce((a, b) => a + b, 0);
 
   // Smooth scrolling, driven by GSAP's clock so pins and scroll stay in step.
@@ -82,18 +85,19 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const r = routes[href.split(/[?#]/)[0]] || routes["/"];
     const el = curtain.current!, w = word.current!;
     el.style.background = r.bg; el.style.color = r.fg;
-    w.textContent = r.label;
+    w.replaceChildren(...[...r.label].map((ch) => { const c = document.createElement("span"); c.className = "c"; c.textContent = ch === " " ? "\u00a0" : ch; return c; }));
     el.style.visibility = "visible";
-    fitWidth(w, window.innerWidth * 0.92);
-    return parseFloat(w.style.getPropertyValue("--w"));
+    gsap.set(w.children, { "--g": 420 });
+    fitLine(w, window.innerWidth * 0.86, window.innerHeight * 0.6);
+    return [...w.children];
   }, []);
 
   const lift = useCallback((delay = 0) => {
     const el = curtain.current!;
     gsap.timeline({ delay, onComplete: () => { el.style.visibility = "hidden"; busy.current = false; ScrollTrigger.refresh(); } })
-      .to(word.current, { yPercent: -115, duration: 0.55, ease: "serve" })
-      .to(el, { clipPath: "ellipse(120% 0% at 50% 0%)", duration: 0.8, ease: "serve" }, 0.12)
-      .call(() => setReady(true), [], 0.3);
+      .to([...word.current!.children], { yPercent: -125, "--g": 100, duration: 0.5, stagger: 0.025, ease: "power3.in" })
+      .to(el, { clipPath: "ellipse(120% 0% at 50% 0%)", duration: 0.8, ease: "serve" }, 0.3)
+      .call(() => setReady(true), [], 0.45);
   }, []);
 
   const jump = useCallback((hash: string) => {
@@ -108,9 +112,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (reduced()) { curtain.current!.style.visibility = "hidden"; busy.current = false; setReady(true); return; }
     fontsReady().then(() => {
       if (dead) return;
-      const to = dress(window.location.pathname);
+      const cs = dress(window.location.pathname);
       gsap.set(word.current, { autoAlpha: 1 });
-      gsap.fromTo(word.current, { "--w": 50, yPercent: 110 }, { "--w": to, yPercent: 0, duration: 0.95, ease: "serve", onComplete: () => { if (dead) return; if (window.location.hash) jump(window.location.hash.slice(1)); lift(0.12); } });
+      gsap.fromTo(cs, { "--g": 100, yPercent: 125, rotation: 10 }, { "--g": 520, yPercent: 0, rotation: 0, duration: 0.95, stagger: 0.05, ease: "settle", onComplete: () => { if (dead) return; if (window.location.hash) jump(window.location.hash.slice(1)); lift(0.12); } });
     });
     return () => { dead = true; };
   }, [dress, jump, lift]);
@@ -127,11 +131,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (busy.current && ready) return;
     if (reduced()) { pending.current = href; router.push(href, { scroll: false }); return; }
     busy.current = true; pending.current = href;
-    const to = dress(href);
+    const cs = dress(href);
     gsap.timeline({ onComplete: () => router.push(href, { scroll: false }) })
       .set(word.current, { autoAlpha: 1 })
       .fromTo(curtain.current, { clipPath: "ellipse(120% 0% at 50% 100%)" }, { clipPath: "ellipse(120% 130% at 50% 100%)", duration: 0.75, ease: "serve" })
-      .fromTo(word.current, { yPercent: 110, "--w": 50 }, { yPercent: 0, "--w": to, duration: 0.7, ease: "settle" }, 0.25);
+      .fromTo(cs, { yPercent: 125, "--g": 100 }, { yPercent: 0, "--g": 520, duration: 0.65, stagger: 0.03, ease: "settle" }, 0.25);
   }, [dress, ready, router]);
 
   // The new page has mounted under the curtain: place the scroll, then lift.
@@ -151,7 +155,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const add = useCallback((id: string, plate: string, from?: HTMLElement | null) => {
     addOne(id);
     if (live.current) live.current.textContent = "Added to your order";
-    const b = bag.current;
+    const b = [bag.current, document.querySelector<HTMLButtonElement>(".tabs .bag")].find((x) => x?.offsetParent);
     if (!b || !from || reduced()) return;
     const s = from.getBoundingClientRect(), e = b.getBoundingClientRect();
     const img = document.createElement("img");
@@ -171,19 +175,23 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     <ShellCtx.Provider value={{ go, add, openCart: () => setCart(true), ready }}>
       <a className="skip" href="#main">Skip to content</a>
       <header className="head">
-        <A href="/" className="mark" aria-label="Ten4Teen, home"><span>Ten</span><b>4</b><span>Teen</span></A>
+        <A href="/" className="mark" aria-label="Ten4teen, home"><img src="/logo-badge.webp" alt="" width="120" height="120" /></A>
+        <nav className="head-n" aria-label="Pages">
+          {[["/menu", "Food menu"], ["/gallery", "Gallery"], ["/about", "About"], ["/find-us", "Find us"]].map(([h, l]) => <A key={h} href={h} aria-current={path === h ? "page" : undefined}>{l}</A>)}
+        </nav>
         <div className="head-r">
-          <A href="/menu" className="pill wide-only" aria-current={path === "/menu" ? "page" : undefined}>Food menu</A>
-          <A href="/reserve" className="pill wide-only" aria-current={path === "/reserve" ? "page" : undefined}>Reserve a table</A>
-          <button ref={bag} className="pill" onClick={() => setCart(true)}>Your order <b className="count">{count}</b></button>
+          {time ? <span className="now" data-open={time.open || undefined}>{time.line}</span> : null}
+          <button ref={bag} className="pill order" onClick={() => setCart(true)}>Your order <b className="count">{count}</b></button>
+          <A href="/reserve" className="pill hot">Reserve a table</A>
           <button className="burger" aria-expanded={nav} aria-controls="nav" aria-label={nav ? "Close navigation" : "Open navigation"} onClick={() => setNav((v) => !v)}><i /><i /></button>
         </div>
       </header>
+      <TabBar path={path} count={count} openCart={() => { setNav(false); setCart(true); }} />
       <NavOverlay open={nav} close={() => setNav(false)} path={path} />
       <CartDrawer open={cart} close={() => setCart(false)} />
       <main id="main" tabIndex={-1}>{children}</main>
       <Footer key={path} />
-      <div ref={curtain} className="curtain" aria-hidden="true"><div><span ref={word}>Ten4Teen</span></div></div>
+      <div ref={curtain} className="curtain" aria-hidden="true"><img src="/logo-badge.webp" alt="" className="cur-l" /><div><span ref={word}>Ten4teen</span></div></div>
       <div ref={live} className="sr" role="status" />
       <noscript><style>{`.curtain{display:none!important}`}</style></noscript>
     </ShellCtx.Provider>

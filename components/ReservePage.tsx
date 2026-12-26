@@ -33,7 +33,7 @@ export default function ReservePage() {
     setGuests((g) => Math.min(20, Math.max(1, g + n))); setDone(false);
     if (!reduced()) gsap.fromTo(num.current, { yPercent: n > 0 ? 70 : -70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "settle" });
   };
-  const text = `Table at Ten4Teen for ${people}, ${nice}, ${clock(time)}. Name: ${name.trim()}.${note.trim() ? " Note: " + note.trim() : ""}`;
+  const text = `Table at Ten4teen for ${people}, ${nice}, ${clock(time)}. Name: ${name.trim()}.${note.trim() ? " Note: " + note.trim() : ""}`;
 
   return (
     <div className="res">

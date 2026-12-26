@@ -23,5 +23,5 @@ for (const [slug, cats] of chapters) {
   });
 }
 if (seen.size !== src.items.length) throw new Error(`Placed ${seen.size} of ${src.items.length} dishes`);
-writeFileSync(new URL("../data/menu.json", import.meta.url), JSON.stringify(out));
+writeFileSync(new URL("../data/menu.json", import.meta.url), JSON.stringify(out).replace(/Ten4 ?Teen/g, "Ten4teen"));
 console.log(`${seen.size} dishes in ${chapters.length} chapters`);

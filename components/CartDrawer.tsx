@@ -15,11 +15,12 @@ export default function CartDrawer({ open, close }: { open: boolean; close: () =
   useEffect(() => {
     const el = root.current!, panel = el.querySelector(".cart-p"), veil = el.querySelector(".veil");
     const d = reduced() ? 0 : 0.7;
+    const axis = window.matchMedia("(max-width: 899px)").matches ? "yPercent" : "xPercent";
     if (open) {
       was.current = document.activeElement as HTMLElement;
       el.style.visibility = "visible";
       gsap.to(veil, { opacity: 1, duration: d * 0.6, overwrite: true });
-      gsap.fromTo(panel, { xPercent: 104 }, { xPercent: 0, duration: d, ease: "settle", overwrite: true });
+      gsap.fromTo(panel, { xPercent: 0, yPercent: 0, [axis]: 104 }, { [axis]: 0, duration: d, ease: "settle", overwrite: true });
       if (d) gsap.from(el.querySelectorAll(".cl"), { x: 60, opacity: 0, duration: 0.5, stagger: 0.05, delay: 0.15, ease: "settle", clearProps: "all" });
       el.querySelector<HTMLElement>(".cart-x")?.focus({ preventScroll: true });
       const key = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -28,7 +29,7 @@ export default function CartDrawer({ open, close }: { open: boolean; close: () =
     }
     if (el.style.visibility === "visible") {
       gsap.to(veil, { opacity: 0, duration: d * 0.6, overwrite: true });
-      gsap.to(panel, { xPercent: 104, duration: d * 0.7, ease: "power3.in", overwrite: true, onComplete: () => { el.style.visibility = "hidden"; } });
+      gsap.to(panel, { [axis]: 104, duration: d * 0.7, ease: "power3.in", overwrite: true, onComplete: () => { el.style.visibility = "hidden"; } });
       was.current?.focus?.({ preventScroll: true });
     }
   }, [open, close]);

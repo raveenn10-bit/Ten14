@@ -14,22 +14,27 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export { gsap, ScrollTrigger, SplitText, Flip, useGSAP };
 export const MOTION = "(prefers-reduced-motion: no-preference)";
 export const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * Anybody has a width axis (50–150). Find the width that makes a line exactly
- * fill `target` px; if the axis runs out, nudge the font size instead.
- */
-export function fitWidth(el: HTMLElement, target: number, maxGrow = 1.25) {
-  el.style.fontSize = "";
-  const at = (w: number) => { el.style.setProperty("--w", String(w)); return el.getBoundingClientRect().width; };
-  const size = parseFloat(getComputedStyle(el).fontSize);
-  const narrow = at(50);
-  if (narrow > target) { el.style.fontSize = (size * target) / narrow + "px"; return 50; }
-  const wide = at(150);
-  if (wide < target) { el.style.fontSize = size * Math.min(maxGrow, target / wide) + "px"; return 150; }
-  let lo = 50, hi = 150;
-  for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (at(mid) > target) hi = mid; else lo = mid; }
-  at(lo);
-  return lo;
-}
 export const fontsReady = () => (document.fonts ? document.fonts.ready : Promise.resolve());
+
+/** Set the font size so a line fills `target` px, up to `max` px. */
+export function fitLine(el: HTMLElement, target: number, max = Infinity) {
+  el.style.fontSize = "100px";
+  const w = el.getBoundingClientRect().width || 1;
+  const size = Math.min(max, (100 * target) / w);
+  el.style.fontSize = size + "px";
+  return size;
+}
+
+/** Letters near the pointer grow heavier. Returns a cleanup. */
+export function proximity(root: HTMLElement, chars: HTMLElement[], base: number, peak = 700, radius = 260) {
+  if (reduced() || !window.matchMedia("(hover: hover)").matches) return () => {};
+  const set = chars.map((c) => gsap.quickTo(c, "--g", { duration: 0.5, ease: "power3" }));
+  let boxes: { x: number; y: number }[] = [];
+  const read = () => { boxes = chars.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); };
+  const move = (e: PointerEvent) => {
+    boxes.forEach((b, i) => { const d = Math.hypot(e.clientX - b.x, (e.clientY - b.y) * 0.7); set[i](base + (peak - base) * Math.max(0, 1 - d / radius)); });
+  };
+  const out = () => set.forEach((s) => s(base));
+  root.addEventListener("pointerenter", read); root.addEventListener("pointermove", move); root.addEventListener("pointerleave", out);
+  return () => { root.removeEventListener("pointerenter", read); root.removeEventListener("pointermove", move); root.removeEventListener("pointerleave", out); };
+}

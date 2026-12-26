@@ -65,7 +65,7 @@ export default function MenuPage() {
 
   return (
     <div ref={root} className="menu">
-      <section className="ph" style={{ background: "#f6b21b" }}>
+      <section className="ph">
         <Stretch as="h1" lines={["The menu"]} hero />
         <p>265 dishes. Prices are the Uber Eats prices from 26 December 2026 and may differ at the restaurant. Ask the kitchen about allergens before you order.</p>
       </section>
@@ -73,7 +73,7 @@ export default function MenuPage() {
         <div className="mb-s">
           <label className="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
             <span className="sr">Search dishes</span>
-            <input type="search" value={q} placeholder="Search dishes, like prawns or roti" onChange={(e) => { setQ(e.target.value); top(); }} />
+            <input type="search" value={q} placeholder="Search dishes" onChange={(e) => { setQ(e.target.value); top(); }} />
           </label>
           <button className="btn line sm" aria-pressed={saved} onClick={() => { setSaved((s) => !s); top(); }}>Saved {favs.length || ""}</button>
         </div>
@@ -91,7 +91,7 @@ export default function MenuPage() {
         ) : chapters.map((c) => (
           <section key={c.slug} id={c.slug} className="mc" style={{ background: c.bg, color: c.fg }}>
             <div className="mc-h">
-              <Stretch lines={[c.title]} />
+              <Stretch lines={[c.title]} max={13} />
               <p>{c.blurb}</p>
               <img className="mc-p" src={`/plates/${c.plate}.webp`} alt="" loading="lazy" />
             </div>
