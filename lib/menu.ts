@@ -20,7 +20,7 @@ const meta: Omit<Chapter, "sections" | "count">[] = [
   { slug: "burgers", photo: "/photos/special-cheese-burger", title: "Burgers & wraps", short: "Burgers", blurb: "Cheese burgers, shawarma, wraps and submarines.", plate: "special-cheese-burger", bg: C.butter, fg: C.ink },
   { slug: "light", photo: "/place/hoppers", title: "Breakfast & bites", short: "Breakfast & bites", blurb: "Egg hoppers, omelettes, soups, salads and starters.", plate: "egg-hoppers-breakfast", bg: C.paper, fg: C.ink },
   { slug: "sweet", photo: "/photos/banana-chocolate-roti", title: "Sweet roti", short: "Sweet roti", blurb: "Warm roti folded around fruit and chocolate.", plate: "banana-chocolate-roti", bg: C.guava, fg: C.ink },
-  { slug: "drinks", photo: "/photos/tropical-drinks", title: "Drinks", short: "Drinks", blurb: "Fruit juice, lassi, milkshakes, soft drinks, tea and coffee.", plate: "drinks", bg: C.sky, fg: C.ink },
+  { slug: "drinks", photo: "/shop/bottles", title: "Drinks", short: "Drinks", blurb: "Fruit juice, lassi, milkshakes, soft drinks, tea and coffee.", plate: "drinks", bg: C.sky, fg: C.ink },
 ];
 
 export const chapters: Chapter[] = meta.map((m) => {
@@ -41,7 +41,7 @@ export const place = {
   address: "54A Yaddehimulla Road, Unawatuna, Galle 80600",
   lat: 6.0107333, lng: 80.2479135, placeId: "ChIJqXzr-Mtz4ToRdLulxHBieYA",
   tripadvisor: "https://www.tripadvisor.com/Restaurant_Review-g644047-d19859207-Reviews-Ten4Teen-Unawatuna_Galle_District_Southern_Province.html",
-  maps: "https://www.google.com/maps/search/?api=1&query=Ten4teen+Restaurant+Unawatuna&query_place_id=ChIJqXzr-Mtz4ToRdLulxHBieYA",
+  maps: "https://maps.app.goo.gl/X4Lpj1wu9eT96qH17",
   uber: "https://www.ubereats.com/lk/store/ten4teen-restaurant-unawatuna/t-cGkVaRUbKMX1xfoB8Fpw/89f917af-84d0-46bb-a245-e7a6b5940562",
   guru: "https://restaurantguru.com/Ten4teen-Unawatuna",
 };

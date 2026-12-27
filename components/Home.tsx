@@ -4,6 +4,8 @@ import { A, useShell } from "./Shell";
 import Turntable from "./Turntable";
 import { Chars } from "./Stretch";
 import House from "./House";
+import Inside from "./Inside";
+import Rooms from "./Rooms";
 import Verbs from "./Verbs";
 import Reviews from "./Reviews";
 import Directions from "./Directions";
@@ -196,5 +198,5 @@ function Starters() {
 }
 
 export default function Home() {
-  return (<><Turntable /><Verbs /><House /><Hotplate /><Chapters /><Starters /><Reviews /><Directions /></>);
+  return (<><Turntable /><Verbs /><Inside /><Rooms /><House /><Hotplate /><Chapters /><Starters /><Reviews /><Directions /></>);
 }

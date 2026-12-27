@@ -6,3 +6,5 @@
 - [ ] Supply owner-taken/licensed exterior, interior, signage, and dish photos to replace illustrative AI images.
 - [ ] Confirm WhatsApp ordering availability on +94 77 777 9118, card/QR payments, and official social media links.
 - [ ] Verify dietary (vegan/vegetarian/halal) and allergen declarations per dish.
+- [ ] Approve the photos in `public/shop` (taken from the Ten4teen account on Google Maps, Jan 2026) and send the original files. Diners’ faces and beer-brand cards are softened.
+- [ ] Send original video clips if the site should show video.

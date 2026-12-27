@@ -2,7 +2,6 @@
 import { useRef, useState } from "react";
 import { MOTION, gsap, reduced, useGSAP } from "@/lib/motion";
 import { place } from "@/lib/menu";
-import { useGoogle } from "@/lib/live";
 import Stretch from "./Stretch";
 
 const svc: [string, string][] = [
@@ -19,7 +18,6 @@ const lamps = [["dome", 120], ["cane", 210], ["dome", 80], ["cane", 150], ["dome
 export default function House() {
   const root = useRef<HTMLElement>(null);
   const [look, setLook] = useState(false);
-  const g = useGoogle();
   useGSAP(() => {
     const mm = gsap.matchMedia(root);
     mm.add(MOTION, () => {
@@ -53,16 +51,10 @@ export default function House() {
         <Stretch lines={["A family place,", "lights on till ten"]} className="house-t" />
         <ul className="svc">{svc.map(([h, p]) => <li key={h}><i /><h3>{h}</h3><p>{p}</p></li>)}</ul>
         <div className="front">
-          {g?.photos.length ? (
-            <div className="gphotos">{g.photos.slice(0, 6).map((p) => <a key={p.src} href={p.url} target="_blank" rel="noopener"><img src={p.src} alt="Ten4teen, photographed by a guest" loading="lazy" /><span>{p.by}, Google Maps</span></a>)}</div>
-          ) : (
-            <div className="street">
-              {look ? <iframe title="Street View outside Ten4teen" src={`https://www.google.com/maps?q=&layer=c&cbll=${place.lat},${place.lng}&cbp=11,335,0,0,-4&output=svembed`} loading="lazy" allowFullScreen />
-                : <button onClick={() => setLook(true)}><span className="street-t">Stand on the street outside</span><span className="btn">Open Street View</span></button>}
-            </div>
-          )}
-          <p>54A Yaddehimulla Road, a short walk from the beach. <a href={place.maps} target="_blank" rel="noopener">See guests’ photos of the place on Google Maps</a>.</p>
+          <p>54A Yaddehimulla Road, a short walk from the beach.</p>
+          <div><a className="btn" href={place.maps} target="_blank" rel="noopener">Ten4teen on Google Maps</a><button className="btn line" aria-expanded={look} onClick={() => setLook(!look)}>{look ? "Close Street View" : "Stand on the street outside"}</button></div>
         </div>
+        {look ? <div className="street"><iframe title="Street View outside Ten4teen" src={`https://www.google.com/maps?q=&layer=c&cbll=${place.lat},${place.lng}&cbp=11,335,0,0,-4&output=svembed`} allowFullScreen /></div> : null}
       </div>
     </section>
   );

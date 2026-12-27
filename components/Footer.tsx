@@ -19,7 +19,7 @@ export default function Footer() {
       </div>
       <Stretch as="div" lines={["Ten4teen"]} mode="scrub" className="foot-w" />
       <div className="foot-n">
-        <p>Beach and coast photos show the Unawatuna area. Dish photos are illustrative. Prices are Uber Eats prices from 26 December 2026 and may differ at the restaurant.</p>
+        <p>Restaurant photos are Ten4teen’s own, from Google Maps. Beach and coast photos show the Unawatuna area. Dish photos are illustrative. Prices are Uber Eats prices from 26 December 2026 and may differ at the restaurant.</p>
         <p>Website concept by Harsh Apex Digital Solutions</p>
       </div>
     </footer>

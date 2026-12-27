@@ -29,7 +29,7 @@ export default function AboutPage() {
     <div className="ab" ref={root}>
       <section className="ph"><Stretch as="h1" lines={["Local flavours,", "global tastes"]} hero /></section>
       <section className="ab-g">
-        <div className="ab-i"><Photo src="/place/bay-day" alt="A beach at Unawatuna, with green water and a wooded headland" sizes="55vw" /></div>
+        <div className="ab-i"><Photo src="/shop/table" alt="A long timber table upstairs at Ten4teen, looking over the street" sizes="55vw" /></div>
         <div><p className="ab-t">Ten4teen Kitchen & Bar is on Yaddehimulla Road in Unawatuna, a short way from Galle. It’s a family restaurant: people order at the counter, sit upstairs or out front, and stay for the lights. The kitchen cooks rice with three curries and kottu next to tacos, ceviche, pizza and burgers, so a table of people can each order what they came for.</p>
           <A href="/find-us" className="btn">Find us</A></div>
       </section>

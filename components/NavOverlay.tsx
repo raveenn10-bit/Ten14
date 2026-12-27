@@ -7,11 +7,11 @@ import Photo from "./Photo";
 import { Chars } from "./Stretch";
 
 const links = [
-  { href: "/", label: "Home", photo: "/place/palms-dusk" },
+  { href: "/", label: "Home", photo: "/shop/front" },
   { href: "/menu", label: "Food menu", photo: "/place/rice-lotus-leaf" },
-  { href: "/reserve", label: "Reserve", photo: "/photos/hero-sizzling-seafood" },
-  { href: "/gallery", label: "Gallery", photo: "/place/fisherman" },
-  { href: "/about", label: "About", photo: "/place/bay-day" },
+  { href: "/reserve", label: "Reserve", photo: "/shop/bench" },
+  { href: "/gallery", label: "Gallery", photo: "/shop/bottles" },
+  { href: "/about", label: "About", photo: "/shop/bar" },
   { href: "/find-us", label: "Find us", photo: "/place/beach-aerial" },
 ];
 
