@@ -3,11 +3,11 @@ import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flip, MOTION, ScrollTrigger, gsap, reduced, useGSAP } from "@/lib/motion";
 
-export type Shot = [file: string, alt: string, shape: "" | "w" | "t"];
+export type Shot = [file: string, alt: string, shape: string];
 const file = (f: string) => (f[0] === "/" ? f : "/photos/" + f) + ".webp";
 
 /** Photo grid. Tap a photo to open it full screen, then swipe, use the arrow keys or the buttons. */
-export default function Shots({ shots, className = "", lit = false }: { shots: Shot[]; className?: string; lit?: boolean }) {
+export default function Shots({ shots, className = "" }: { shots: Shot[]; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -16,17 +16,10 @@ export default function Shots({ shots, className = "", lit = false }: { shots: S
   useGSAP(() => {
     const mm = gsap.matchMedia(root);
     mm.add(MOTION, () => {
-      if (lit) {
-        // Each photo comes on like a lamp: dim, two flickers, then lit.
-        gsap.utils.toArray<HTMLElement>(".shot img").forEach((im, i) => gsap.timeline({ scrollTrigger: { trigger: im.parentElement, start: "top 86%", once: true } })
-          .fromTo(im, { filter: "brightness(.14) saturate(.5)" }, { keyframes: [{ filter: "brightness(.9) saturate(1)", duration: 0.07 }, { filter: "brightness(.22) saturate(.6)", duration: 0.1 }, { filter: "brightness(1.18) saturate(1.05)", duration: 0.07, delay: 0.12 }, { filter: "brightness(1) saturate(1)", duration: 0.8 }], clearProps: "filter" }, 0.13 * (i % 3)));
-        return;
-      }
-      gsap.set(".shot", { clipPath: "inset(18% 18% 18% 18% round 24px)" });
-      gsap.set(".shot img", { scale: 1.35 });
-      ScrollTrigger.batch(".shot", { start: "top 92%", once: true, onEnter: (els) => {
-        gsap.to(els, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.1, stagger: 0.09, ease: "settle", clearProps: "clipPath" });
-        gsap.to(els.map((e) => e.querySelector("img")), { scale: 1, duration: 1.4, stagger: 0.09, ease: "settle", clearProps: "transform" });
+      gsap.set(".shot", { clipPath: "inset(0% 0% 100% 0%)" });
+      ScrollTrigger.batch(".shot", { start: "top 90%", once: true, onEnter: (els) => {
+        gsap.to(els, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, stagger: 0.08, ease: "settle", clearProps: "clipPath" });
+        gsap.fromTo(els.map((e) => e.querySelector("img")), { scale: 1.1 }, { scale: 1, duration: 1.3, stagger: 0.08, ease: "settle", clearProps: "transform" });
       } });
     });
     return () => mm.revert();
@@ -68,7 +61,7 @@ export default function Shots({ shots, className = "", lit = false }: { shots: S
   return (
     <>
       <div className={`gal-g ${className}`} ref={root}>
-        {shots.map(([f, alt, w], i) => <button key={f} className={`shot ${w}`} onClick={() => show(i)} aria-label={`Enlarge: ${alt}`}><img src={file(f)} alt="" data-flip-id={f} loading={i < 3 && !lit ? "eager" : "lazy"} /></button>)}
+        {shots.map(([f, alt, w], i) => <button key={f} className={`shot ${w}`} onClick={() => show(i)} aria-label={`Enlarge: ${alt}`}><img src={file(f)} alt="" data-flip-id={f} loading="lazy" decoding="async" /></button>)}
       </div>
       {open !== null ? createPortal(
         <div className="lb" ref={box} role="dialog" aria-modal="true" aria-label={shots[open][1]} onClick={(e) => e.target === e.currentTarget && Math.abs(e.clientX - sx.current) < 45 && hide()} data-lenis-prevent

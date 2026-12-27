@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Stretch from "./Stretch";
+import Title from "./Title";
 import { gsap, reduced } from "@/lib/motion";
 import { place } from "@/lib/menu";
 
@@ -37,7 +37,7 @@ export default function ReservePage() {
 
   return (
     <div className="res">
-      <section className="ph"><Stretch as="h1" lines={["Your table"]} hero /><p>Fill this in, then call to confirm. The site doesn’t send bookings yet, so your table is held once the restaurant says yes.</p></section>
+      <section className="ph"><Title as="h1">Your table</Title><p>Fill this in, then call to confirm. The site doesn’t send bookings yet, so your table is held once the restaurant says yes.</p></section>
       <div className="res-g">
         <form noValidate onSubmit={(e) => {
           e.preventDefault();
@@ -66,7 +66,7 @@ export default function ReservePage() {
               <a className="btn" href={place.tel}>Call {place.phone}</a>
               <button className="btn line" onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); } }}>{copied ? "Copied" : "Copy details"}</button>
             </div>
-          ) : <img src="/plates/sizzling-seafood.webp" alt="" className="res-p" />}
+          ) : <img src="/shop/table.webp" alt="A long timber table upstairs at Ten4teen, looking over the street" className="res-p" width="1775" height="1325" />}
         </div>
       </div>
     </div>

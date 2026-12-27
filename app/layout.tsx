@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./sections.css";
 import Shell from "@/components/Shell";
 import { place } from "@/lib/menu";
 

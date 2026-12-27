@@ -16,7 +16,10 @@ npm run build
 | `components/Turntable.tsx`, `Festoon.tsx` | Hero: table facing the bay, day or night by Sri Lanka time, swinging lights |
 | `components/Verbs.tsx` | Chopped, Folded, Grilled, Topped, Filled |
 | `components/House.tsx`, `Reviews.tsx`, `Directions.tsx` | Services, public reviews, route from where the guest is |
-| `components/Home.tsx` | Hotplate, chapters, starters (rail on desktop, swipe deck on phones) |
+| `components/Home.tsx` | Hot sizzling, menu chapters, recommended dishes (row on desktop, swipe deck on phones) |
+| `components/Cinema.tsx`, `lib/media.ts`, `public/video` | The silent sizzling film: one file for wide screens, one for phones, with a still for each |
+| `app/globals.css` | Hero, header, buttons, order drawer |
+| `app/sections.css` | Everything below the hero and the inner pages |
 | `components/TabBar.tsx` | Phone navigation |
 | `lib/menu.ts` | Chapters, colours, ratings, phone, address, links |
 | `lib/live.ts`, `app/api/google` | Local clock, weather, and live Google reviews and photos when `GOOGLE_PLACES_API_KEY` is set |

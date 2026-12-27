@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShell } from "./Shell";
-import Stretch from "./Stretch";
-import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/motion";
+import Title from "./Title";
+import Photo from "./Photo";
+import { ScrollTrigger, gsap, useGSAP } from "@/lib/motion";
 import { chapters, rs, type Dish } from "@/lib/menu";
 import { toggleFav, useStore } from "@/lib/store";
 
@@ -42,15 +43,8 @@ export default function MenuPage() {
 
   useGSAP(() => {
     if (filtering) return;
-    const mm = gsap.matchMedia(root);
     gsap.utils.toArray<HTMLElement>(".mc").forEach((el) =>
       ScrollTrigger.create({ trigger: el, start: "top 45%", end: "bottom 45%", onToggle: (s) => s.isActive && setAt(el.id), onLeaveBack: () => el.id === chapters[0].slug && setAt(el.id) }));
-    mm.add(MOTION, () => {
-      gsap.utils.toArray<HTMLElement>(".mc").forEach((el) => {
-        gsap.fromTo(el.querySelector(".mc-p"), { rotation: -80, yPercent: 6 }, { rotation: 24, yPercent: -10, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top -60%", scrub: 0.8 } });
-      });
-    });
-    return () => mm.revert();
   }, { scope: root, dependencies: [filtering], revertOnUpdate: true });
 
   useEffect(() => { ScrollTrigger.refresh(); }, [found.length, filtering]);
@@ -66,7 +60,7 @@ export default function MenuPage() {
   return (
     <div ref={root} className="menu">
       <section className="ph">
-        <Stretch as="h1" lines={["The menu"]} hero />
+        <Title as="h1">The menu</Title>
         <p>265 dishes. Prices are the Uber Eats prices from 26 December 2026 and may differ at the restaurant. Ask the kitchen about allergens before you order.</p>
       </section>
       <div className="mb">
@@ -89,11 +83,10 @@ export default function MenuPage() {
               : <p>{saved && !favs.length ? "Tap the heart next to a dish and it will wait for you here." : "Try one ingredient, such as “chicken”, “prawn” or “mango”."}</p>}
           </section>
         ) : chapters.map((c) => (
-          <section key={c.slug} id={c.slug} className="mc" style={{ background: c.bg, color: c.fg }}>
+          <section key={c.slug} id={c.slug} className="mc">
             <div className="mc-h">
-              <Stretch lines={[c.title]} max={13} />
-              <p>{c.blurb}</p>
-              <img className="mc-p" src={`/plates/${c.plate}.webp`} alt="" loading="lazy" />
+              <div><h2>{c.title}</h2><p>{c.blurb}</p></div>
+              <div className="mc-i"><Photo src={c.photo} sizes="(max-width:899px) 100vw, 40vw" /></div>
             </div>
             <div className="mc-b">
               {c.sections.map((s) => (

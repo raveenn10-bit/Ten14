@@ -25,11 +25,6 @@ export const useShell = () => useContext(ShellCtx);
 
 const routes: Record<string, { label: string; bg: string; fg: string }> = {
   "/": { label: "Ten4teen", bg: C.red, fg: C.cream },
-  "/menu": { label: "Menu", bg: C.butter, fg: C.ink },
-  "/reserve": { label: "Reserve", bg: C.shell, fg: C.ink },
-  "/gallery": { label: "Gallery", bg: C.ink, fg: C.paper },
-  "/about": { label: "About", bg: C.leaf, fg: C.ink },
-  "/find-us": { label: "Find us", bg: C.leafy, fg: C.cream },
 };
 
 /** Sections land just under the sticky menu bar when there is one. */
@@ -58,6 +53,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const word = useRef<HTMLSpanElement>(null);
   const bag = useRef<HTMLButtonElement>(null);
   const live = useRef<HTMLDivElement>(null);
+  const [first0] = useState(path === "/");
   const busy = useRef(true);
   const pending = useRef<string | null>(null);
   const { cart: lines } = useStore();
@@ -104,13 +100,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const jump = useCallback((hash: string) => {
     const el = hash ? document.getElementById(hash) : null;
     const y = el ? el.getBoundingClientRect().top + window.scrollY - offset() : 0;
-    if (lenis.current) lenis.current.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    // The new page can be longer than the last one, so Lenis must measure it first or it stops short.
+    if (lenis.current) { lenis.current.resize(); lenis.current.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);
   }, []);
 
-  // First load: the name stretches from narrow to full width, then clears.
+  // First load of the home page: the name stretches from narrow to full width, then clears for the hero. Other pages open at once.
   useLayoutEffect(() => {
     let dead = false;
-    if (reduced()) { curtain.current!.style.visibility = "hidden"; busy.current = false; setReady(true); return; }
+    if (reduced() || window.location.pathname !== "/") {
+      curtain.current!.style.visibility = "hidden"; busy.current = false; setReady(true);
+      if (window.location.hash) fontsReady().then(() => { if (!dead) requestAnimationFrame(() => jump(window.location.hash.slice(1))); });
+      return () => { dead = true; };
+    }
     fontsReady().then(() => {
       if (dead) return;
       const cs = dress(window.location.pathname);
@@ -132,14 +133,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (busy.current && ready) return;
     if (reduced()) { pending.current = href; router.push(href, { scroll: false }); return; }
     busy.current = true; pending.current = href;
-    const cs = dress(href);
-    gsap.timeline({ onComplete: () => router.push(href, { scroll: false }) })
-      .set(word.current, { autoAlpha: 1 })
-      .fromTo(curtain.current, { clipPath: "ellipse(120% 0% at 50% 100%)" }, { clipPath: "ellipse(120% 130% at 50% 100%)", duration: 0.75, ease: "serve" })
-      .fromTo(cs, { yPercent: 125, "--g": 100 }, { yPercent: 0, "--g": 520, duration: 0.65, stagger: 0.03, ease: "settle" }, 0.25);
-  }, [dress, ready, router]);
+    gsap.to("#main,.foot", { opacity: 0, duration: 0.16, ease: "power1.in", onComplete: () => router.push(href, { scroll: false }) });
+  }, [ready, router]);
 
-  // The new page has mounted under the curtain: place the scroll, then lift.
+  // The new page has mounted while faded out: place the scroll, then show it.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -147,10 +144,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const id = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       jump(href?.split("#")[1] || "");
-      if (href && !reduced()) lift(0.1); else busy.current = false;
+      busy.current = false;
+      gsap.fromTo("#main,.foot", { opacity: href && !reduced() ? 0 : 1 }, { opacity: 1, duration: href && !reduced() ? 0.3 : 0, ease: "power1.out", clearProps: "opacity", overwrite: true });
     });
     return () => cancelAnimationFrame(id);
-  }, [path, jump, lift]);
+  }, [path, jump]);
 
   // Adding a dish sends its plate to the order button.
   const add = useCallback((id: string, plate: string, from?: HTMLElement | null) => {
@@ -193,7 +191,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <CartDrawer open={cart} close={() => setCart(false)} />
       <main id="main" tabIndex={-1}>{children}</main>
       <Footer key={path} />
-      <div ref={curtain} className="curtain" aria-hidden="true"><img src="/logo-badge.webp" alt="" className="cur-l" /><div><span ref={word}>Ten4teen</span></div></div>
+      <div ref={curtain} className="curtain" aria-hidden="true" suppressHydrationWarning style={first0 ? undefined : { visibility: "hidden" }}><img src="/logo-badge.webp" alt="" className="cur-l" /><div><span ref={word}>Ten4teen</span></div></div>
       <div ref={live} className="sr" role="status" />
       <noscript><style>{`.curtain{display:none!important}`}</style></noscript>
     </ShellCtx.Provider>
