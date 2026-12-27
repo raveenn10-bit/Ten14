@@ -1,14 +1,16 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef } from "react";
 import { A } from "./Shell";
 import { gsap, reduced } from "@/lib/motion";
-import { dishes, place, rs } from "@/lib/menu";
+import { dishes, place } from "@/lib/menu";
 import { clearCart, setQty, useStore } from "@/lib/store";
 
 export default function CartDrawer({ open, close }: { open: boolean; close: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const was = useRef<HTMLElement | null>(null);
   const { cart } = useStore();
+  const { t, rs } = useT();
   const lines = Object.entries(cart).filter(([id]) => dishes[id]);
   const total = lines.reduce((n, [id, q]) => n + dishes[id].price * q, 0);
 
@@ -35,15 +37,15 @@ export default function CartDrawer({ open, close }: { open: boolean; close: () =
   }, [open, close]);
 
   return (
-    <div ref={root} className="cart" inert={!open} role="dialog" aria-modal="true" aria-label="Your order">
+    <div ref={root} className="cart" inert={!open} role="dialog" aria-modal="true" aria-label={t("Your order")}>
       <div className="veil" onClick={close} />
       <div className="cart-p" data-lenis-prevent>
-        <div className="cart-h"><h2>Your order</h2><button className="cart-x btn line" onClick={close}>Close</button></div>
+        <div className="cart-h"><h2>{t("Your order")}</h2><button className="cart-x btn line" onClick={close}>{t("Close")}</button></div>
         {lines.length === 0 ? (
           <div className="cart-0">
             <img src="/plates/chicken-kottu.webp" alt="" />
-            <p>Nothing here yet. Add dishes from the menu and the total adds up as you go.</p>
-            <A href="/menu" className="btn" onClick={close}>Open the food menu</A>
+            <p>{t("Nothing here yet. Add dishes from the menu and the total adds up as you go.")}</p>
+            <A href="/menu" className="btn" onClick={close}>{t("Open the food menu")}</A>
           </div>
         ) : (
           <>
@@ -53,22 +55,22 @@ export default function CartDrawer({ open, close }: { open: boolean; close: () =
                 return (
                   <li key={id} className="cl">
                     <img src={`/plates/${d.plate}.webp`} alt="" />
-                    <div><strong>{d.name}</strong><span>{rs(d.price * q)}</span></div>
+                    <div><strong>{t(d.name)}{t(d.name) === d.name ? null : <small lang="en">{d.name}</small>}</strong><span>{rs(d.price * q)}</span></div>
                     <div className="qty">
-                      <button aria-label={`One less ${d.name}`} onClick={() => setQty(id, q - 1)}>−</button>
+                      <button aria-label={t("One less {x}", { x: t(d.name) })} onClick={() => setQty(id, q - 1)}>−</button>
                       <output>{q}</output>
-                      <button aria-label={`One more ${d.name}`} onClick={() => setQty(id, q + 1)}>+</button>
+                      <button aria-label={t("One more {x}", { x: t(d.name) })} onClick={() => setQty(id, q + 1)}>+</button>
                     </div>
                   </li>
                 );
               })}
             </ul>
             <div className="cart-f">
-              <p className="sum"><span>Total</span><strong>{rs(total)}</strong></p>
-              <p className="fine">This list stays on your device until you send it. Read it out over the phone, or place the order on Uber Eats. Prices are Uber Eats prices and may differ at the restaurant.</p>
-              <a className="btn" href={place.tel}>Call {place.phone}</a>
-              <a className="btn line" href={place.uber} target="_blank" rel="noopener">Order on Uber Eats</a>
-              <button className="txt" onClick={clearCart}>Clear the list</button>
+              <p className="sum"><span>{t("Total")}</span><strong>{rs(total)}</strong></p>
+              <p className="fine">{t("This list stays on your device until you send it. Read it out over the phone, or place the order on Uber Eats. Prices are Uber Eats prices and may differ at the restaurant.")}</p>
+              <a className="btn" href={place.tel}>{t("Call {x}", { x: place.phone })}</a>
+              <a className="btn line" href={place.uber} target="_blank" rel="noopener">{t("Order on Uber Eats")}</a>
+              <button className="txt" onClick={clearCart}>{t("Clear the list")}</button>
             </div>
           </>
         )}

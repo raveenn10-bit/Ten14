@@ -1,4 +1,5 @@
 "use client";
+import { base, loc, useT } from "@/lib/i18n";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Lenis from "lenis";
@@ -12,6 +13,7 @@ import CartDrawer from "./CartDrawer";
 import Footer from "./Footer";
 import TabBar from "./TabBar";
 import WhatsApp from "./WhatsApp";
+import LangMenu from "./LangMenu";
 
 type Ctx = {
   go: (href: string) => void;
@@ -32,8 +34,9 @@ const offset = () => (document.querySelector<HTMLElement>(".mb")?.offsetHeight ?
 
 export function A({ href, onClick, children, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
   const { go } = useShell();
+  const { lang } = useT();
   return (
-    <Link href={href} {...rest} onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+    <Link href={loc(lang, href)} {...rest} onClick={(e: MouseEvent<HTMLAnchorElement>) => {
       onClick?.(e);
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
@@ -44,7 +47,8 @@ export function A({ href, onClick, children, ...rest }: AnchorHTMLAttributes<HTM
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const path = usePathname();
+  const { t, lang } = useT();
+  const path = base(usePathname());
   const [nav, setNav] = useState(false);
   const [cart, setCart] = useState(false);
   const [ready, setReady] = useState(false);
@@ -107,7 +111,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // First load of the home page: the name stretches from narrow to full width, then clears for the hero. Other pages open at once.
   useLayoutEffect(() => {
     let dead = false;
-    if (reduced() || window.location.pathname !== "/") {
+    if (reduced() || base(window.location.pathname) !== "/") {
       curtain.current!.style.visibility = "hidden"; busy.current = false; setReady(true);
       if (window.location.hash) fontsReady().then(() => { if (!dead) requestAnimationFrame(() => jump(window.location.hash.slice(1))); });
       return () => { dead = true; };
@@ -121,7 +125,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     return () => { dead = true; };
   }, [dress, jump, lift]);
 
-  const go = useCallback((href: string) => {
+  const go = useCallback((to: string) => {
+    const href = loc(lang, to);
     const [p, hash = ""] = href.split("#");
     setNav(false); setCart(false);
     if (p === window.location.pathname) {
@@ -134,7 +139,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (reduced()) { pending.current = href; router.push(href, { scroll: false }); return; }
     busy.current = true; pending.current = href;
     gsap.to("#main,.foot", { opacity: 0, duration: 0.16, ease: "power1.in", onComplete: () => router.push(href, { scroll: false }) });
-  }, [ready, router]);
+  }, [ready, router, lang]);
 
   // The new page has mounted while faded out: place the scroll, then show it.
   const first = useRef(true);
@@ -153,7 +158,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // Adding a dish sends its plate to the order button.
   const add = useCallback((id: string, plate: string, from?: HTMLElement | null) => {
     addOne(id);
-    if (live.current) live.current.textContent = "Added to your order";
+    if (live.current) live.current.textContent = t("Added to your order");
     const b = [bag.current, document.querySelector<HTMLButtonElement>(".tabs .bag")].find((x) => x?.offsetParent);
     if (!b || !from || reduced()) return;
     const s = from.getBoundingClientRect(), e = b.getBoundingClientRect();
@@ -166,23 +171,24 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       .to(img, { x: e.left + e.width / 2 - 45, duration: 0.6, ease: "power2.inOut" }, 0.12)
       .to(img, { y: e.top + e.height / 2 - 32, scale: 0.25, rotation: 200, duration: 0.6, ease: "back.in(1.3)" }, 0.12)
       .fromTo(b, { scale: 1.14 }, { scale: 1, duration: 0.5, ease: "elastic.out(1,0.45)", clearProps: "transform" }, 0.7);
-  }, []);
+  }, [t]);
 
   useEffect(() => { fontsReady().then(() => ScrollTrigger.refresh()); }, []);
 
   return (
     <ShellCtx.Provider value={{ go, add, openCart: () => setCart(true), ready }}>
-      <a className="skip" href="#main">Skip to content</a>
+      <a className="skip" href="#main">{t("Skip to content")}</a>
       <header className="head">
-        <A href="/" className="mark" aria-label="Ten4teen, home"><img src="/logo-badge.webp" alt="" width="120" height="120" /></A>
-        <nav className="head-n" aria-label="Pages">
-          {[["/menu", "Food menu"], ["/gallery", "Gallery"], ["/about", "About"], ["/find-us", "Find us"]].map(([h, l]) => <A key={h} href={h} aria-current={path === h ? "page" : undefined}>{l}</A>)}
+        <A href="/" className="mark" aria-label={t("Ten4teen, home")}><img src="/logo-badge.webp" alt="" width="120" height="120" /></A>
+        <nav className="head-n" aria-label={t("Pages")}>
+          {[["/menu", "Food menu"], ["/gallery", "Gallery"], ["/about", "About"], ["/find-us", "Find us"]].map(([h, l]) => <A key={h} href={h} aria-current={path === h ? "page" : undefined}>{t(l)}</A>)}
         </nav>
         <div className="head-r">
           {time ? <span className="now" data-open={time.open || undefined}>{time.line}</span> : null}
-          <button ref={bag} className="pill order" onClick={() => setCart(true)}>Your order <b className="count">{count}</b></button>
-          <A href="/reserve" className="pill hot">Reserve a table</A>
-          <button className="burger" aria-expanded={nav} aria-controls="nav" aria-label={nav ? "Close navigation" : "Open navigation"} onClick={() => setNav((v) => !v)}><i /><i /></button>
+          <button ref={bag} className="pill order" onClick={() => setCart(true)}>{t("Your order")} <b className="count">{count}</b></button>
+          <A href="/reserve" className="pill hot">{t("Reserve a table")}</A>
+          <LangMenu />
+          <button className="burger" aria-expanded={nav} aria-controls="nav" aria-label={nav ? t("Close navigation") : t("Open navigation")} onClick={() => setNav((v) => !v)}><i /><i /></button>
         </div>
       </header>
       <TabBar path={path} count={count} openCart={() => { setNav(false); setCart(true); }} />

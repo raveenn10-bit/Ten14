@@ -168,3 +168,26 @@ h3{font-family:var(--grande);font-weight:400;font-size:var(--t2);line-height:1.1
   .tabs[data-down]~.wa{transform:translateY(68px)}.tabs[data-down]~.wa:active{transform:translateY(68px) scale(.93)}
   .tt-l{right:88px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}.tt-live{text-align:left}.tt-live button{padding:6px 0}
 }
+
+/* Languages */
+html[lang=ru]{--display:var(--c-serif),var(--f-display),Georgia,serif;--grande:var(--c-serif),var(--f-grande),Georgia,serif;--text:var(--c-sans),var(--f-text),system-ui,sans-serif}
+.lang{position:relative;flex:none}
+.lang>button{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px;border-radius:99px;font-weight:600;font-size:15px}
+.lang svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.lang-l{position:absolute;top:calc(100% + 14px);right:0;display:grid;min-width:168px;padding:8px;border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:0 18px 44px -18px rgba(16,48,31,.5)}
+.lang-l[hidden]{display:none}
+.lang-l a{padding:12px 14px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none}
+.lang-l a:hover{background:var(--butter,#ffe6b0)}.lang-l a[aria-current]{background:var(--ink);color:var(--cream)}
+.nav-g,.foot-g2{display:flex;flex-wrap:wrap;gap:2px 20px}
+.nav-g a:not([aria-current]),.foot-g2 a:not([aria-current]){text-decoration:none}
+.en{font-size:.86em}
+@media (max-width:899px){.lang>button{height:44px;padding:0 6px;gap:0}.lang svg{display:none}}
+.head-n a{white-space:nowrap}
+html[lang=ru] .tt-w>span{position:relative;top:-.13em}
+@media (min-width:900px) and (max-width:1180px){.lang svg{display:none}.head-r{gap:6px}
+  html:not([lang=en]) .head-n{gap:16px}html:not([lang=en]) .head-n a{font-size:15px}html:not([lang=en]) .pill{padding:0 15px;font-size:15px}html:not([lang=en]) .lang>button{padding:0 6px}
+  html:not([lang=en]) .tt h1{font-size:26px}html:not([lang=en]) .tt-cap strong{font-size:21px;text-align:right}}
+@media (max-width:400px){html:not([lang=en]) .pill.hot{padding:0 11px;font-size:14px}.lang>button{padding:0 3px}}
+@media (max-width:899px){html:not([lang=en]) .tt-cap strong{font-size:clamp(19px,5.6vw,24px);white-space:normal;text-align:center;line-height:1.15;text-wrap:balance}}
+.cart strong small{display:block;font-weight:500;font-size:14px;opacity:.75}
+.slip-e span{display:block;margin-top:4px;font-weight:600}

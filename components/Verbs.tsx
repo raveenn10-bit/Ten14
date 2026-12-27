@@ -1,10 +1,11 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useRef, useState } from "react";
 import { A } from "./Shell";
 import Title from "./Title";
 import { Chars } from "./Stretch";
 import { MOTION, ScrollTrigger, fitLine, fontsReady, gsap, reduced, useGSAP } from "@/lib/motion";
-import { dishes, rs } from "@/lib/menu";
+import { dishes } from "@/lib/menu";
 
 const acts = [
   { verb: "Chopped", line: "Kottu, on the hotplate", id: "T4T-144", plate: "chicken-kottu", w: 818, h: 622 },
@@ -48,6 +49,7 @@ function perform(a: HTMLElement, i: number) {
 
 /** Five things the kitchen does. Wide screens: one pinned scene where scrolling, or the list, changes the dish. Phones: a row to swipe. */
 export default function Verbs() {
+  const { t, rs } = useT();
   const root = useRef<HTMLElement>(null);
   const pin = useRef<ScrollTrigger | null>(null);
   const runs = useRef<(gsap.core.Timeline | undefined)[]>([]);
@@ -60,7 +62,8 @@ export default function Verbs() {
     const el = root.current!, words = gsap.utils.toArray<HTMLElement>(el.querySelectorAll(".vb-x"));
     const fit = () => {
       if (!live) return;
-      const size = fitLine(words[0], words[0].parentElement!.clientWidth * 0.9, window.matchMedia(WIDE).matches ? window.innerHeight * 0.32 : 110);
+      const room = words[0].parentElement!.clientWidth * 0.9, cap = window.matchMedia(WIDE).matches ? window.innerHeight * 0.32 : 110;
+      const size = Math.min(...words.map((w) => fitLine(w, room, cap)));
       words.forEach((w) => { w.style.fontSize = size + "px"; });
     };
     gsap.set(el.querySelectorAll(".vb-x .c"), { "--g": 520 });
@@ -77,7 +80,7 @@ export default function Verbs() {
       el.classList.add("stage");
       pin.current = ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + window.innerHeight * 2.5, pin: ".vb-in", anticipatePin: 1, invalidateOnRefresh: true, onUpdate: (s) => setAt(Math.min(acts.length - 1, Math.floor(s.progress * acts.length))) });
       ScrollTrigger.create({ ...near, onEnter: () => setAt((v) => Math.max(v, 0)) });
-      return () => { el.classList.remove("stage"); pin.current = null; was.current = -1; runs.current.forEach((t) => t?.revert()); runs.current = []; gsap.set(el.querySelectorAll(".vb-a,.vb-p"), { clearProps: "opacity,visibility,transform" }); setAt(-1); };
+      return () => { el.classList.remove("stage"); pin.current = null; was.current = -1; runs.current.forEach((r) => r?.revert()); runs.current = []; gsap.set(el.querySelectorAll(".vb-a,.vb-p"), { clearProps: "opacity,visibility,transform" }); setAt(-1); };
     });
     mm.add(`${MOTION} and (max-width: 899px)`, () => {
       const row = el.querySelector(".vb-r")!, cards = gsap.utils.toArray<HTMLElement>(el.querySelectorAll(".vb-a"));
@@ -85,7 +88,7 @@ export default function Verbs() {
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { now = cards.indexOf(e.target as HTMLElement); if (seen) setAt(now); } }), { root: row, threshold: 0.75 });
       cards.forEach((c) => io.observe(c));
       ScrollTrigger.create({ ...near, onEnter: () => { seen = true; setAt(now); } });
-      return () => { io.disconnect(); runs.current.forEach((t) => t?.revert()); runs.current = []; setAt(-1); };
+      return () => { io.disconnect(); runs.current.forEach((r) => r?.revert()); runs.current = []; setAt(-1); };
     });
     return () => mm.revert();
   }, { scope: root });
@@ -106,20 +109,20 @@ export default function Verbs() {
   const show = (i: number) => { const s = pin.current; if (s) window.scrollTo(0, s.start + ((i + 0.5) / acts.length) * (s.end - s.start)); };
 
   return (
-    <section className="vb" ref={root} aria-label="What the kitchen does">
+    <section className="vb" ref={root} aria-label={t("What the kitchen does")}>
       <div className="vb-in">
-        <Title className="vb-t">What the kitchen does</Title>
+        <Title className="vb-t">{t("What the kitchen does")}</Title>
         <div className="vb-r">
           {acts.map((x, i) => { const d = dishes[x.id]; return (
             <article className={`vb-a v${i}`} key={x.verb}>
               <div className="vb-w">
-                <h3 aria-label={x.verb}><span className="vb-x" aria-hidden="true"><Chars text={x.verb} /></span>{i === 0 || i === 4 ? <span className="vb-x two-x" aria-hidden="true"><Chars text={x.verb} /></span> : null}{i === 0 ? <i className="vb-cut" /> : null}</h3>
-                <div className="vb-c"><p>{x.line}</p><A href="/menu">{d.name}, {rs(d.price)}</A></div>
+                <h3 aria-label={t(x.verb)}><span className="vb-x" aria-hidden="true"><Chars text={t(x.verb)} /></span>{i === 0 || i === 4 ? <span className="vb-x two-x" aria-hidden="true"><Chars text={t(x.verb)} /></span> : null}{i === 0 ? <i className="vb-cut" /> : null}</h3>
+                <div className="vb-c"><p>{t(x.line)}</p><A href="/menu">{t(d.name)}, {rs(d.price)}</A></div>
               </div>
               <div className="vb-p"><img src={`/plates/${x.plate}.webp`} alt="" width={x.w} height={x.h} loading="lazy" decoding="async" /></div>
             </article>); })}
         </div>
-        <ul className="vb-n">{acts.map((x, i) => <li key={x.verb}><button aria-pressed={i === Math.max(at, 0)} onClick={() => show(i)}>{x.verb}</button></li>)}</ul>
+        <ul className="vb-n">{acts.map((x, i) => <li key={x.verb}><button aria-pressed={i === Math.max(at, 0)} onClick={() => show(i)}>{t(x.verb)}</button></li>)}</ul>
       </div>
     </section>
   );

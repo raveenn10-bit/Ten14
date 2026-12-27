@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { A } from "./Shell";
 import Title from "./Title";
 import Shots, { type Shot } from "./Shots";
@@ -11,9 +12,10 @@ const shots: Shot[] = [
 
 /** Photographs of the restaurant itself, on the home page. Each one opens full screen. */
 export default function Rooms() {
+  const { t } = useT();
   return (
     <section className="rooms" aria-labelledby="rooms-h">
-      <div className="rooms-h"><Title id="rooms-h">Have a look around</Title><A href="/gallery" className="btn line">Open the full gallery</A></div>
+      <div className="rooms-h"><Title id="rooms-h">{t("Have a look around")}</Title><A href="/gallery" className="btn line">{t("Open the full gallery")}</A></div>
       <Shots shots={shots} className="rooms-g" />
     </section>
   );

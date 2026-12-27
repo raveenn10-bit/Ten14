@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef } from "react";
 import { A } from "./Shell";
 import { gsap, reduced } from "@/lib/motion";
@@ -14,6 +15,7 @@ const tabs = [
 /** Phone navigation. A drop of light slides to the page you're on; the bar ducks while you scroll down. */
 export default function TabBar({ path, count, openCart }: { path: string; count: number; openCart: () => void }) {
   const ref = useRef<HTMLElement>(null);
+  const { t: tr, lang } = useT();
   useEffect(() => {
     const el = ref.current!, on = el.querySelector<HTMLElement>("[aria-current]"), dot = el.querySelector(".tab-d");
     if (!on) { gsap.to(dot, { scale: 0, duration: 0.3 }); return; }
@@ -25,10 +27,10 @@ export default function TabBar({ path, count, openCart }: { path: string; count:
     window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f);
   }, []);
   return (
-    <nav className="tabs" ref={ref} aria-label="Quick links">
+    <nav className="tabs" ref={ref} aria-label={tr("Quick links")}>
       <i className="tab-d" />
       {tabs.map((t) => {
-        const inner = <><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.d} /></svg><span>{t.label}</span>{t.href === "#order" && count ? <b className="count">{count}</b> : null}</>;
+        const inner = <><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.d} /></svg><span>{lang === "en" ? t.label : tr("tab " + t.label)}</span>{t.href === "#order" && count ? <b className="count">{count}</b> : null}</>;
         return t.href === "#order" ? <button key={t.href} className="bag" onClick={openCart}>{inner}</button> : <A key={t.href} href={t.href} aria-current={path === t.href ? "page" : undefined}>{inner}</A>;
       })}
     </nav>

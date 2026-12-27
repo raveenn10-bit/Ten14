@@ -1,10 +1,12 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { A } from "./Shell";
 import { gsap, reduced, useGSAP } from "@/lib/motion";
 import { place } from "@/lib/menu";
 import Photo from "./Photo";
 import { Chars } from "./Stretch";
+import { LangLinks } from "./LangMenu";
 
 const links = [
   { href: "/", label: "Home", photo: "/shop/front" },
@@ -17,6 +19,7 @@ const links = [
 
 export default function NavOverlay({ open, close, path }: { open: boolean; close: () => void; path: string }) {
   const root = useRef<HTMLDivElement>(null);
+  const { t: tr } = useT();
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [at, setAt] = useState(0);
   const shown = useRef(false);
@@ -57,21 +60,22 @@ export default function NavOverlay({ open, close, path }: { open: boolean; close
 
   return (
     <div id="nav" ref={root} className="nav" inert={!open}>
-      <nav aria-label="Main">
+      <nav aria-label={tr("Main")}>
         <ul className="nav-l" onMouseLeave={() => setAt(Math.max(0, links.findIndex((l) => l.href === path)))}>
           {links.map((l, i) => (
             <li key={l.href}>
               <A href={l.href} data-on={i === at || undefined} aria-current={l.href === path ? "page" : undefined}
-                onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} onClick={() => close()}><span aria-label={l.label}><Chars text={l.label} /></span></A>
+                onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} onClick={() => close()}><span aria-label={tr(l.label)}><Chars text={tr(l.label)} /></span></A>
             </li>
           ))}
         </ul>
       </nav>
       <div className="nav-ph" aria-hidden="true">{links.map((l) => <Photo key={l.photo} src={l.photo} sizes="50vw" />)}</div>
       <div className="nav-foot">
+        <div className="nav-g"><LangLinks /></div>
         <a href={place.tel}>{place.phone}</a>
         <a href={place.maps} target="_blank" rel="noopener">54A Yaddehimulla Road, Unawatuna</a>
-        <a href={place.uber} target="_blank" rel="noopener">Order on Uber Eats</a>
+        <a href={place.uber} target="_blank" rel="noopener">{tr("Order on Uber Eats")}</a>
       </div>
     </div>
   );

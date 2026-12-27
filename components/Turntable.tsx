@@ -1,11 +1,12 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { A, useShell } from "./Shell";
 import Festoon from "./Festoon";
 import Photo from "./Photo";
 import { Chars } from "./Stretch";
 import { fitLine, fontsReady, gsap, proximity, reduced, useGSAP, MOTION } from "@/lib/motion";
-import { dishes, heroDishes as list, rs } from "@/lib/menu";
+import { dishes, heroDishes as list } from "@/lib/menu";
 import { useLocalTime, useWeather } from "@/lib/live";
 
 const N = list.length, STEP = (Math.PI * 2) / N, HOLD = 5.2;
@@ -21,6 +22,7 @@ export default function Turntable() {
   const [pick, setPick] = useState<boolean | null>(null);
   const hold = useRef(false);
   const { ready, add } = useShell();
+  const { t, rs } = useT();
   const time = useLocalTime(), weather = useWeather();
   const night = pick ?? time?.night ?? false;
   const dish = dishes[list[idx].id];
@@ -133,38 +135,38 @@ export default function Turntable() {
 
   return (
     <section className="tt" ref={root} data-night={night || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      aria-roledescription="carousel" aria-label="Dishes from the menu"
+      aria-roledescription="carousel" aria-label={t("Dishes from the menu")}
       onKeyDown={(e) => { if (e.key === "ArrowRight") turn(target.current + 1); if (e.key === "ArrowLeft") turn(target.current - 1); }}>
       <div className="tt-views" aria-hidden="true">
         <div className="tt-view day"><Photo src="/place/bay-day" eager /></div>
         <div className="tt-view dusk"><Photo src="/place/palms-dusk" eager /></div>
       </div>
       <Festoon on={night} />
-      <div className="tt-words" aria-hidden="true">{list.map((d) => <div className="tt-w" key={d.word}><span><Chars text={d.word} /></span></div>)}</div>
+      <div className="tt-words" aria-hidden="true">{list.map((d) => <div className="tt-w" key={d.word}><span><Chars text={t(d.word)} /></span></div>)}</div>
       <div className="tt-table" aria-hidden="true" />
       <div className="tt-plates" aria-hidden="true">
         {list.map((d, i) => <div className="tt-p" key={d.id}><img src={`/plates/${d.plate}.webp`} alt="" draggable={false} fetchPriority={i === 0 ? "high" : "auto"} /></div>)}
       </div>
       <div className="tt-l">
-        <h1 className="tt-in">Local flavours,<br />global tastes</h1>
+        <h1 className="tt-in">{t("Local flavours,")}<br />{t("global tastes")}</h1>
         <p className="tt-in tt-live">
-          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>{weather ? `. ${weather.temp}°C` : ""}</> : <b>Open daily, 10 am to 10 pm</b>}</span>
-          <button onClick={() => setPick(!night)}>{night ? "See the bay by day" : "Turn on the lights"}</button>
+          <span data-open={time?.open || undefined}>{time ? <><b>{time.line}</b>{weather ? `. ${weather.temp}°C` : ""}</> : <b>{t("Open daily, 10 am to 10 pm")}</b>}</span>
+          <button onClick={() => setPick(!night)}>{night ? t("See the bay by day") : t("Turn on the lights")}</button>
         </p>
-        <div className="tt-in tt-cta"><A href="/menu" className="btn">See the food menu</A><A href="/reserve" className="btn line">Reserve a table</A></div>
+        <div className="tt-in tt-cta"><A href="/menu" className="btn">{t("See the food menu")}</A><A href="/reserve" className="btn line">{t("Reserve a table")}</A></div>
       </div>
       <div className="tt-r tt-in">
         <div className="tt-cap">
           {list[idx].si ? <span className="si" lang="si">{list[idx].si}</span> : null}
-          <strong>{dish.name}</strong>
+          <strong>{t(dish.name)}</strong>
           <span>{rs(dish.price)}</span>
         </div>
         <div className="tt-c">
-          <button onClick={() => turn(target.current - 1)} aria-label="Previous dish"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
-          <button onClick={() => turn(target.current + 1)} aria-label="Next dish"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
-          <button onClick={() => setAuto((a) => !a)} aria-label={auto ? "Stop turning" : "Keep turning"}><svg viewBox="0 0 24 24">{auto ? <path d="M9 6v12M15 6v12" /> : <path d="M8 6l10 6-10 6z" />}</svg></button>
-          <button className="only-d" onClick={() => setPick(!night)} title={night ? "See the bay by day" : "Turn on the lights"} aria-label={night ? "See the bay by day" : "Turn on the lights"}><svg viewBox="0 0 24 24">{night ? <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /> : <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z" />}</svg></button>
-          <button className="tt-add" onClick={(e) => add(dish.id, list[idx].plate, e.currentTarget)}>Add to order</button>
+          <button onClick={() => turn(target.current - 1)} aria-label={t("Previous dish")}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button onClick={() => turn(target.current + 1)} aria-label={t("Next dish")}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+          <button onClick={() => setAuto((a) => !a)} aria-label={auto ? t("Stop turning") : t("Keep turning")}><svg viewBox="0 0 24 24">{auto ? <path d="M9 6v12M15 6v12" /> : <path d="M8 6l10 6-10 6z" />}</svg></button>
+          <button className="only-d" onClick={() => setPick(!night)} title={night ? t("See the bay by day") : t("Turn on the lights")} aria-label={night ? t("See the bay by day") : t("Turn on the lights")}><svg viewBox="0 0 24 24">{night ? <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M5 19l1.700-1.700M17.300 6.700L19 5" /> : <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z" />}</svg></button>
+          <button className="tt-add" onClick={(e) => add(dish.id, list[idx].plate, e.currentTarget)}>{t("Add to order")}</button>
         </div>
       </div>
     </section>

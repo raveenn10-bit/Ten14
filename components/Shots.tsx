@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flip, MOTION, ScrollTrigger, gsap, reduced, useGSAP } from "@/lib/motion";
@@ -8,6 +9,7 @@ const file = (f: string) => (f[0] === "/" ? f : "/photos/" + f) + ".webp";
 
 /** Photo grid. Tap a photo to open it full screen, then swipe, use the arrow keys or the buttons. */
 export default function Shots({ shots, className = "" }: { shots: Shot[]; className?: string }) {
+  const { t: tr } = useT();
   const root = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -61,14 +63,14 @@ export default function Shots({ shots, className = "" }: { shots: Shot[]; classN
   return (
     <>
       <div className={`gal-g ${className}`} ref={root}>
-        {shots.map(([f, alt, w], i) => <button key={f} className={`shot ${w}`} onClick={() => show(i)} aria-label={`Enlarge: ${alt}`}><img src={file(f)} alt="" data-flip-id={f} loading="lazy" decoding="async" /></button>)}
+        {shots.map(([f, alt, w], i) => <button key={f} className={`shot ${w}`} onClick={() => show(i)} aria-label={tr("Enlarge: {x}", { x: tr(alt) })}><img src={file(f)} alt="" data-flip-id={f} loading="lazy" decoding="async" /></button>)}
       </div>
       {open !== null ? createPortal(
-        <div className="lb" ref={box} role="dialog" aria-modal="true" aria-label={shots[open][1]} onClick={(e) => e.target === e.currentTarget && Math.abs(e.clientX - sx.current) < 45 && hide()} data-lenis-prevent
+        <div className="lb" ref={box} role="dialog" aria-modal="true" aria-label={tr(shots[open][1])} onClick={(e) => e.target === e.currentTarget && Math.abs(e.clientX - sx.current) < 45 && hide()} data-lenis-prevent
           onPointerDown={(e) => { sx.current = e.clientX; }} onPointerUp={(e) => { const d = e.clientX - sx.current; if (Math.abs(d) > 45) step(d < 0 ? 1 : -1); }}>
-          <img src={file(shots[open][0])} alt={shots[open][1]} data-flip-id={shots[open][0]} draggable={false} />
-          <div className="lb-b"><p>{shots[open][1]}</p>
-            <button className="pill" onClick={() => step(-1)}>Previous</button><button className="pill" onClick={() => step(1)}>Next</button><button className="pill" onClick={hide}>Close</button></div>
+          <img src={file(shots[open][0])} alt={tr(shots[open][1])} data-flip-id={shots[open][0]} draggable={false} />
+          <div className="lb-b"><p>{tr(shots[open][1])}</p>
+            <button className="pill" onClick={() => step(-1)}>{tr("Previous")}</button><button className="pill" onClick={() => step(1)}>{tr("Next")}</button><button className="pill" onClick={hide}>{tr("Close")}</button></div>
         </div>, document.body,
       ) : null}
     </>

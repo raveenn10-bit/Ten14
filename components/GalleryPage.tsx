@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import Title from "./Title";
 import Shots, { type Shot } from "./Shots";
 
@@ -18,10 +19,11 @@ const groups: { name: string; note?: string; shots: Shot[] }[] = [
 ];
 
 export default function GalleryPage() {
+  const { t } = useT();
   return (
     <div className="gal">
-      <section className="ph"><Title as="h1">Look closer</Title><p>The restaurant, dishes from the menu, and the coast around it.</p></section>
-      {groups.map((g) => <section className="gal-s" key={g.name}><div className="gal-h"><h2>{g.name}</h2>{g.note ? <p>{g.note}</p> : null}</div><Shots shots={g.shots} /></section>)}
+      <section className="ph"><Title as="h1">{t("Look closer")}</Title><p>{t("The restaurant, dishes from the menu, and the coast around it.")}</p></section>
+      {groups.map((g) => <section className="gal-s" key={g.name}><div className="gal-h"><h2>{t(g.name)}</h2>{g.note ? <p>{t(g.note)}</p> : null}</div><Shots shots={g.shots} /></section>)}
     </div>
   );
 }
