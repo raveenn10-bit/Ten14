@@ -136,5 +136,5 @@ function Starters() {
 }
 
 export default function Home() {
-  return (<><Turntable /><Verbs /><Inside /><Rooms /><House /><Hotplate /><Chapters /><Starters /><Reviews /><Directions /></>);
+  return (<><Turntable /><Verbs /><Inside /><Rooms /><Hotplate /><House /><Chapters /><Starters /><Reviews /><Directions /></>);
 }
